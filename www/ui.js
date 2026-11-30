@@ -721,7 +721,7 @@ function renderScoreEntry() {
       </select>
       <div class="subtable-wrap" style="margin-top:12px;">
         <table class="se-table">
-          <thead><tr><th>SN</th><th>Student</th><th>Test1</th><th>Test2</th><th>Exam</th><th>Total</th><th>Pos</th><th>Grade</th><th title="Tick if this pupil does not take this subject (e.g. an elective they did not choose)">Not taking</th></tr></thead>
+          <thead><tr><th>SN</th><th>Student</th><th class="se-rest"></th><th>Test1</th><th>Test2</th><th>Exam</th><th>Total</th><th>Pos</th><th>Grade</th><th title="Tick if this pupil does not take this subject (e.g. an elective they did not choose)">Not taking</th></tr></thead>
           <tbody id="seBody"></tbody>
         </table>
       </div>
@@ -759,16 +759,18 @@ function renderScoreEntry() {
     });
   }
   renderScoreEntryBody();
+  const seWrap = document.querySelector("#scoreentry .subtable-wrap");
+  if (seWrap) seWrap.addEventListener("scroll", () => seWrap.classList.toggle("se-scrolled", seWrap.scrollLeft > 2), { passive: true });
 
   function renderScoreEntryBody() {
     const body = document.getElementById("seBody");
     if (!body) return;
     if (students.length === 0) {
-      body.innerHTML = `<tr><td colspan="9" class="empty">Add students first (Students tab).</td></tr>`;
+      body.innerHTML = `<tr><td colspan="10" class="empty">Add students first (Students tab).</td></tr>`;
       return;
     }
     if (!scoreEntryState.subject) {
-      body.innerHTML = `<tr><td colspan="9" class="empty">Add a subject above first.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="10" class="empty">Add a subject above first.</td></tr>`;
       return;
     }
     body.innerHTML = students.map((s, i) => {
@@ -777,7 +779,8 @@ function renderScoreEntry() {
       return `
         <tr data-row="${esc(s.id)}" ${row.notTaking ? 'class="se-nt-row"' : ""}>
           <td>${i + 1}</td>
-          <td class="se-name" title="${esc(s.name || "")}">${esc(seShortName(s, students))}</td>
+          <td class="se-name" title="${esc(s.name || "")}">${esc(seNameParts(s).first)}</td>
+          <td class="se-rest">${esc(seNameParts(s).rest)}</td>
           ${seScoreCell(row, "test1", s.id, off)}
           ${seScoreCell(row, "test2", s.id, off)}
           ${seScoreCell(row, "exam", s.id, off)}
@@ -825,15 +828,12 @@ function renderScoreEntry() {
     });
   }
 
-  // First name only, so the pinned column stays narrow. If another pupil in the class has the same
-  // first name, the initial of the next name is added ("MERCY L.") so the two rows can't be confused.
-  function seShortName(s, list) {
+  // The name is split over two cells. The FIRST name is pinned to the left while the score columns scroll;
+  // the rest of the name scrolls away normally, so scrolled back to the start the whole name reads in full.
+  function seNameParts(s) {
     const parts = String(s.name || "").trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return "(unnamed)";
-    const first = parts[0];
-    const clash = list.some((o) => o.id !== s.id &&
-      String(o.name || "").trim().split(/\s+/)[0].toUpperCase() === first.toUpperCase());
-    return clash && parts[1] ? first + " " + parts[1].charAt(0) + "." : first;
+    if (!parts.length) return { first: "(unnamed)", rest: "" };
+    return { first: parts[0], rest: parts.slice(1).join(" ") };
   }
 
   function seScoreCell(row, field, studentId, off) {

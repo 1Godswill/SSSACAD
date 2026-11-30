@@ -175,12 +175,15 @@
   .se-table th+th,.se-table td+td{border-left:1px solid #c3cde0;}
   .se-table th:first-child,.se-table td:first-child{width:22px;}
   .se-table th:nth-child(2),.se-table td:nth-child(2){position:sticky;left:0;z-index:2;background:var(--card);text-align:left;
-    max-width:86px;min-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:12.5px;
-    box-shadow:3px 0 4px -2px rgba(20,37,68,.22);}
+    white-space:nowrap;font-weight:700;font-size:12.5px;padding-right:4px;}
   .se-table th:nth-child(2){z-index:3;}
+  /* the rest of the name sits right beside the pinned first name (no line between them) and scrolls away */
+  .se-table th.se-rest,.se-table td.se-rest{border-left:none !important;text-align:left;white-space:nowrap;font-weight:700;font-size:12.5px;padding-left:0;padding-right:8px;}
+  /* the pinned edge shows a shadow only once the table has been scrolled */
+  .subtable-wrap.se-scrolled .se-table th:nth-child(2),.subtable-wrap.se-scrolled .se-table td:nth-child(2){box-shadow:3px 0 4px -2px rgba(20,37,68,.22);}
   .se-table .se-input{width:46px !important;padding:4px 2px !important;text-align:center;}
-  .se-table tr.se-nt-row td:not(:nth-child(2)){opacity:.55;}
-  .se-table tr.se-nt-row td:nth-child(2){color:var(--muted);}
+  .se-table tr.se-nt-row td:nth-child(1),.se-table tr.se-nt-row td:nth-child(n+4){opacity:.55;}
+  .se-table tr.se-nt-row td:nth-child(2),.se-table tr.se-nt-row td.se-rest{color:var(--muted);}
   .enroll-row td{background:var(--brand-light);border-bottom:2px solid var(--brand);}
   .link-btn:hover{text-decoration:underline;}
   .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}

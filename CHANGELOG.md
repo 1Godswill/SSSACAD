@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.18.2 — Score Entry: full name when scrolled back
+
+- The pupil's name is now split in two cells: the FIRST name stays pinned on the left while scrolling across the scores, and the rest of the name scrolls away. Scrolled back to the start, the full name shows, so two pupils with the same first name can be told apart.
+- The "MERCY L." initial shortcut from 3.17.0 is removed (it is no longer needed). The pinned edge shows a shadow only once the table is scrolled.
+
 ## 3.18.1 — Upload-a-zip workflow (build tooling only; the app itself is unchanged)
 
 - New GitHub workflow `unpack-and-build.yml` (also pasteable from `PASTE-UNPACK-WORKFLOW.txt`): upload one project .zip on a phone, and it unpacks the zip over the repo, deletes the zip, and builds the APK. See BUILD-APK.md.
