@@ -138,6 +138,19 @@ function iconSvg(name) {
 
 /* Renders a coloured initials-avatar + name, optionally with a small
    gender glyph. `student` needs {id, name, gender}. */
+/* A pupil's name split in two for tables that pin the FIRST name while the rest scrolls:
+   first = first word, rest = everything after it. */
+function splitPupilName(s) {
+  const parts = String((s && s.name) || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return { first: "(unnamed)", rest: "" };
+  return { first: parts[0], rest: parts.slice(1).join(" ") };
+}
+/* scroll does not bubble, so this is attached with capture on a tab; it only toggles a class used for the pinned edge shadow */
+function pinScrollHandler(e) {
+  const w = e.target;
+  if (w && w.classList && w.classList.contains("subtable-wrap")) w.classList.toggle("se-scrolled", w.scrollLeft > 2);
+}
+
 function studentTag(student, opts) {
   opts = opts || {};
   const s = student || {};
@@ -207,6 +220,7 @@ function openPrintPreview(pagesHtml, orientation) {
     </div>
   `;
   document.body.appendChild(overlay);
+  overlay.addEventListener("scroll", pinScrollHandler, { capture: true, passive: true });
   overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
   document.getElementById("previewCloseBtn").addEventListener("click", () => overlay.remove());
   document.getElementById("previewPrintBtn").addEventListener("click", () => printPagesNow(pagesHtml, orientation));
@@ -830,11 +844,7 @@ function renderScoreEntry() {
 
   // The name is split over two cells. The FIRST name is pinned to the left while the score columns scroll;
   // the rest of the name scrolls away normally, so scrolled back to the start the whole name reads in full.
-  function seNameParts(s) {
-    const parts = String(s.name || "").trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return { first: "(unnamed)", rest: "" };
-    return { first: parts[0], rest: parts.slice(1).join(" ") };
-  }
+  function seNameParts(s) { return splitPupilName(s); }
 
   function seScoreCell(row, field, studentId, off) {
     const shown = row.entered[field] ? row[field] : "";
@@ -907,8 +917,8 @@ function renderRegister() {
       <h2>Weekly Attendance Per Student</h2>
       <p style="font-size:12px;color:var(--muted);">Tap a student's name to set when they joined or left, for students who didn't resume on day one — weeks before joining / after leaving are excluded from their attendance %, and a partial week is prorated by eligible days rather than counted as a full week. Present / Absent / % below cover the <b>${esc(viewLabel)}</b>.</p>
       <div class="subtable-wrap">
-        <table>
-          <thead><tr><th>SN</th><th>Student</th>${visible.map((i) => `<th>Wk${i + 1}</th>`).join("")}<th>Present</th><th>Absent</th><th>Percent</th><th>Rating</th></tr></thead>
+        <table class="reg-table">
+          <thead><tr><th>SN</th><th>Student</th><th class="se-rest"></th>${visible.map((i) => `<th>Wk${i + 1}</th>`).join("")}<th>Present</th><th>Absent</th><th>Percent</th><th>Rating</th></tr></thead>
           <tbody id="regBody"></tbody>
         </table>
       </div>
@@ -948,8 +958,9 @@ function renderRegister() {
     });
   });
 
+  el.addEventListener("scroll", pinScrollHandler, { capture: true, passive: true });
   const regBody = document.getElementById("regBody");
-  const colCount = visible.length + 6;
+  const colCount = visible.length + 7;
   if (students.length === 0) {
     regBody.innerHTML = `<tr><td colspan="${colCount}" class="empty">Add students first (Students tab).</td></tr>`;
   } else {
@@ -986,7 +997,8 @@ function renderRegister() {
         </tr>` : "";
       return `<tr data-reg-row="${esc(s.id)}">
         <td>${i + 1}</td>
-        <td><button type="button" class="link-btn" data-enroll-toggle="${esc(s.id)}" style="background:none;border:none;padding:0;color:inherit;text-align:left;font:inherit;cursor:pointer;">${studentTag(s)}${staggered ? `<span class="tag-staggered" title="Joined/left mid-term">${iconSvg("cap")}</span>` : ""}</button></td>
+        <td title="${esc(s.name || "")}"><button type="button" class="link-btn" data-enroll-toggle="${esc(s.id)}" style="background:none;border:none;padding:0;color:inherit;text-align:left;font:inherit;cursor:pointer;">${esc(splitPupilName(s).first)}${staggered ? `<span class="tag-staggered" title="Joined/left mid-term">${iconSvg("cap")}</span>` : ""}</button></td>
+        <td class="se-rest">${splitPupilName(s).rest ? `<button type="button" class="link-btn" data-enroll-toggle="${esc(s.id)}" style="background:none;border:none;padding:0;color:inherit;text-align:left;font:inherit;cursor:pointer;">${esc(splitPupilName(s).rest)}</button>` : ""}</td>
         ${weekCells}
         <td class="reg-present">${sum.present}</td><td class="reg-absent">${sum.absent}</td><td class="reg-pct">${sum.pct.toFixed(2)}%</td>
         <td class="reg-rating"><span class="badge gA">${rating}/5</span></td>
@@ -1570,7 +1582,9 @@ function renderBroadsheet() {
           ? `<td><b>${r.gt.hasAny ? r.gt.total.toFixed(1) : "–"}</b></td><td>${r.gt.hasAny ? r.avg.toFixed(1) : "–"}</td><td>${r.gt.hasAny ? r.gt.position : "–"}</td>` : "";
         return `<tr>
           <td>${r.gt.hasAny ? r.gt.position : "–"}</td>
-          <td class="bs-name">${esc(r.student.name || "(unnamed)")}</td>
+          <td class="bs-name bs-first" title="${esc(r.student.name || "")}">${esc(splitPupilName(r.student).first)}</td>
+          <td class="bs-name bs-rest">${esc(splitPupilName(r.student).rest)}</td>
+          <td class="bs-name bs-full">${esc(r.student.name || "(unnamed)")}</td>
           ${cells}${summaryCells}
         </tr>`;
       }).join("");
@@ -1587,7 +1601,7 @@ function renderBroadsheet() {
           <div class="subtable-wrap">
             <table class="bs-table">
               <thead>
-                <tr><th rowspan="2">POS</th><th rowspan="2">STUDENT NAME</th>${subjectHeaderCells}${summaryHeader}</tr>
+                <tr><th rowspan="2">POS</th><th rowspan="2" class="bs-nh1">STUDENT<br>NAME</th><th rowspan="2" class="bs-nh2"></th><th rowspan="2" class="bs-nhfull">STUDENT NAME</th>${subjectHeaderCells}${summaryHeader}</tr>
                 <tr>${subjectSubheaderCells}</tr>
               </thead>
               <tbody>${dataRows}</tbody>
@@ -1608,6 +1622,7 @@ function renderBroadsheet() {
       body.innerHTML = `<div class="empty">Add subjects to this class first (Score Entry tab).</div>`;
       return;
     }
+    el.addEventListener("scroll", pinScrollHandler, { capture: true, passive: true });
     const pages = buildBroadsheetPages();
     body.innerHTML = pages.map((page, i) =>
       `<div class="bs-page-wrap${i < pages.length - 1 ? " bs-page-break" : ""}">${page}</div>`

@@ -184,6 +184,39 @@
   .se-table .se-input{width:46px !important;padding:4px 2px !important;text-align:center;}
   .se-table tr.se-nt-row td:nth-child(1),.se-table tr.se-nt-row td:nth-child(n+4){opacity:.55;}
   .se-table tr.se-nt-row td:nth-child(2),.se-table tr.se-nt-row td.se-rest{color:var(--muted);}
+  /* Register: same idea — first name pinned, rest of the name scrolls away */
+  .reg-table{border-collapse:separate;border-spacing:0;}
+  .reg-table th:nth-child(2),.reg-table td:nth-child(2){position:sticky;left:0;z-index:2;background:var(--card);text-align:left;white-space:nowrap;font-weight:700;padding-right:4px;}
+  .reg-table th:nth-child(2){z-index:3;}
+  .reg-table th.se-rest,.reg-table td.se-rest{text-align:left;white-space:nowrap;font-weight:700;padding-left:0;padding-right:8px;}
+  .subtable-wrap.se-scrolled .reg-table th:nth-child(2),.subtable-wrap.se-scrolled .reg-table td:nth-child(2){box-shadow:3px 0 4px -2px rgba(20,37,68,.22);}
+  /* Broadsheet: the name is two cells with no line between them, so the sheet and the printout look the same as before */
+  /* On screen the name is two cells (first name pinned); on paper it is ONE cell, exactly as before. */
+  .bs-table td.bs-full,.bs-table th.bs-nhfull{display:none;}
+  @media print{
+    .bs-table td.bs-first,.bs-table td.bs-rest,.bs-table th.bs-nh1,.bs-table th.bs-nh2{display:none !important;}
+    .bs-table td.bs-full{display:table-cell;}
+    .bs-table th.bs-nhfull{display:table-cell;}
+  }
+  .bs-table td.bs-first{border-right:none;}
+  .bs-table td.bs-rest{border-left:none;}
+  .bs-table th.bs-nh1{border-right:none;}
+  .bs-table th.bs-nh2{border-left:none;}
+  @media screen{
+    /* on screen only (the Broadsheet tab and its Preview pop-up): first name pinned while the subjects scroll */
+    :is(#broadsheet,.preview-overlay) .bs-table{border-collapse:separate;border-spacing:0;}
+    :is(#broadsheet,.preview-overlay) .bs-table th,:is(#broadsheet,.preview-overlay) .bs-table td{border:none;border-right:1px solid #000;border-bottom:1px solid #000;}
+    :is(#broadsheet,.preview-overlay) .bs-table thead tr:first-child th{border-top:1px solid #000;}
+    :is(#broadsheet,.preview-overlay) .bs-table thead tr:first-child th:first-child,:is(#broadsheet,.preview-overlay) .bs-table tbody td:first-child{border-left:1px solid #000;}
+    :is(#broadsheet,.preview-overlay) .bs-table td.bs-first,:is(#broadsheet,.preview-overlay) .bs-table th.bs-nh1{border-right:none;}
+    :is(#broadsheet,.preview-overlay) .bs-table td.bs-rest,:is(#broadsheet,.preview-overlay) .bs-table th.bs-nh2{border-left:none;}
+    :is(#broadsheet,.preview-overlay) .bs-table td.bs-first,:is(#broadsheet,.preview-overlay) .bs-table td.bs-rest{white-space:nowrap;}
+    :is(#broadsheet,.preview-overlay) .bs-table th.bs-nh1,:is(#broadsheet,.preview-overlay) .bs-table td.bs-first{position:sticky;left:0;z-index:2;}
+    :is(#broadsheet,.preview-overlay) .bs-table th.bs-nh1{z-index:3;}
+    :is(#broadsheet,.preview-overlay) .bs-table td.bs-first{background:#fff;}
+    :is(#broadsheet,.preview-overlay) .bs-table tbody tr:nth-child(even) td.bs-first{background:#faf7fc;}
+    :is(#broadsheet,.preview-overlay) .subtable-wrap.se-scrolled .bs-table th.bs-nh1,:is(#broadsheet,.preview-overlay) .subtable-wrap.se-scrolled .bs-table td.bs-first{box-shadow:3px 0 4px -2px rgba(0,0,0,.35);}
+  }
   .enroll-row td{background:var(--brand-light);border-bottom:2px solid var(--brand);}
   .link-btn:hover{text-decoration:underline;}
   .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}

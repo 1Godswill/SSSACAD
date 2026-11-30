@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.19.0 — Pinned first name in Register, Broadsheet and Broadsheet Preview
+
+- **Register**, the **Broadsheet** tab and the Broadsheet **Preview** pop-up now work like Score Entry: the pupil's FIRST name stays pinned on the left while you scroll across the weeks / subjects, and the rest of the name scrolls away. Scrolled back to the start, the full name shows. In the Register, tapping either part of the name still opens the join/leave panel.
+- Printing is unchanged: on paper the name is still one cell, and the printed Broadsheet is pixel-identical to before.
+
 ## 3.18.2 — Score Entry: full name when scrolled back
 
 - The pupil's name is now split in two cells: the FIRST name stays pinned on the left while scrolling across the scores, and the rest of the name scrolls away. Scrolled back to the start, the full name shows, so two pupils with the same first name can be told apart.
