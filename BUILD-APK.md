@@ -16,6 +16,22 @@
 The workflow finds the project folder by itself, so it still works if the files end up inside a sub-folder.
 If no APK is produced, the run now FAILS (red) instead of passing quietly.
 
+## Updating from a phone: upload ONE zip (v3.18.1)
+GitHub's phone upload cannot send folders, and it cannot unpack a zip by itself. This package adds a workflow that does it:
+
+1. ONE-TIME: in the repo choose *Add file > Create new file*, type `.github/workflows/unpack-and-build.yml` as the name,
+   paste the whole text of `PASTE-UNPACK-WORKFLOW.txt`, and commit. (The zip's own `.github` folder is ignored on purpose:
+   GitHub does not allow a workflow to change workflow files.)
+2. To update the app: *Add file > Upload files*, upload the project `.zip` as ONE file on the main page of the repo
+   (not inside a folder), and commit.
+3. The workflow starts by itself: it unpacks the zip, REPLACES the repo's project files with the zip's (everything except `.git`
+   and `.github`), deletes the zip, then builds the APK. Download it from the run's **Artifacts** (`ststephens-school-apk`).
+4. It can also be started by hand (*Actions > Unpack uploaded zip and build APK > Run workflow*): it unpacks a zip if one is waiting,
+   otherwise it just builds what is in the repo.
+
+Use the FULL project zip: files missing from the zip are removed from the repo. If the run says `capacitor.config.json was not found`,
+the zip is not the full project. The older *Build Android APK* workflow still works for build-only runs.
+
 ## Updating the app later
 Change the files, raise the number in `package.json` ("version") and `www/version.js`, upload, run the workflow again.
 The Android version number follows `package.json` automatically. Every build is signed with the same key

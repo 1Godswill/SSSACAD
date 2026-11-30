@@ -1,0 +1,104 @@
+name: Unpack uploaded zip and build APK
+
+# HOW TO USE (works from a phone):
+#   1. In the repo, Add file > Upload files, and upload the project .zip as ONE file into the
+#      main page of the repo (not inside a folder). Commit changes.
+#   2. This workflow starts by itself: it unpacks the zip over the repo, deletes the zip, and builds the APK.
+#   3. Open the run > Artifacts > download "ststephens-school-apk".
+# You can also run it by hand (Actions > this workflow > Run workflow): it unpacks a zip if one is
+# sitting in the repo, otherwise it just builds what is already there.
+
+on:
+  push:
+    paths:
+      - '*.zip'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unpack-and-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Unpack the uploaded zip (if there is one)
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "No zip in the repo root - building what is already in the repo."
+            exit 0
+          fi
+          # If several zips are there, use the one uploaded most recently.
+          newest=$(for f in "${zips[@]}"; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -n | tail -1 | cut -d' ' -f2-)
+          echo "Unpacking: $newest"
+          tmp="$RUNNER_TEMP/unz"
+          rm -rf "$tmp"; mkdir -p "$tmp"
+          unzip -q "$newest" -d "$tmp"
+          # The project folder is the one that holds capacitor.config.json (the zip may have one wrapper folder).
+          cfg=$(find "$tmp" -name capacitor.config.json -not -path '*/node_modules/*' | awk '{print length, $0}' | sort -n | head -1 | cut -d' ' -f2-)
+          if [ -z "$cfg" ]; then
+            echo "::error::capacitor.config.json was not found inside $newest. Upload the FULL project zip."
+            unzip -l "$newest" | head -40
+            exit 1
+          fi
+          proj=$(dirname "$cfg")
+          echo "Project folder inside the zip: ${proj#$tmp}"
+          # GitHub does not let this workflow change files under .github, so the zip's .github is ignored.
+          rm -rf "$proj/.github" "$proj/.git" "$proj/__MACOSX" "$tmp/__MACOSX"
+          # Replace the old copy of the project with the new one (keep .git, .github and the zip itself).
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name '*.zip' -exec rm -rf {} +
+          cp -a "$proj"/. ./
+          find . -name .DS_Store -not -path './.git/*' -delete
+          rm -f -- ./*.zip
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Unpack $newest"
+            git push origin HEAD:"refs/heads/${GITHUB_REF_NAME}"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Accept Android licenses (SDK is preinstalled on the runner)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Find project folder
+        run: |
+          F=$(find . -name capacitor.config.json -not -path '*/node_modules/*' -not -path './.git/*' | head -1)
+          if [ -z "$F" ]; then echo "capacitor.config.json NOT FOUND. Repo contents:"; ls -la; exit 1; fi
+          echo "ROOT=$(dirname "$F")" >> "$GITHUB_ENV"
+          echo "Project folder: $(dirname "$F")"
+
+      - name: Build APK
+        run: cd "$ROOT" && bash scripts/build-apk.sh
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          find . -name '*.apk' -not -path './.git/*'
+          cp "$ROOT/build-output/ststephens-school.apk" out/ststephens-school.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ststephens-school-apk
+          path: out/ststephens-school.apk
+          if-no-files-found: error

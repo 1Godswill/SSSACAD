@@ -1,5 +1,34 @@
 # Changelog
 
+## 3.18.1 — Upload-a-zip workflow (build tooling only; the app itself is unchanged)
+
+- New GitHub workflow `unpack-and-build.yml` (also pasteable from `PASTE-UNPACK-WORKFLOW.txt`): upload one project .zip on a phone, and it unpacks the zip over the repo, deletes the zip, and builds the APK. See BUILD-APK.md.
+
+## 3.18.0 — Score Entry: all columns editable again
+
+- Removed the "Enter scores for" Test 1 / Test 2 / Exam buttons. Test1, Test2 and Exam are all editable at once, as before.
+- Kept: the pinned first-name column, the vertical lines between columns and the compact table.
+
+## 3.17.0 — Score Entry: pinned pupil name
+
+- The Student column in Score Entry is now pinned to the left while Test1, Test2, Exam, Total, Pos, Grade and Not taking scroll under it, so you always see whose row you are on.
+- Only the pupil's first name is shown (full name on long-press/hover). If two pupils in the class share a first name, the initial of the next name is added ("MERCY L.", "MERCY O."). SN is not pinned and scrolls away to save space.
+- "Not taking" rows are dimmed per cell so the pinned name stays solid.
+
+## 3.16.1 — Score Entry fits the phone better
+
+- Tighter Score Entry table: narrower score boxes and padding, and long student names wrap, so Test1, Test2 and Exam are on screen together and names are no longer cut off on the left.
+
+## 3.16.0 — Score Entry: one column at a time
+
+- New **Enter scores for** buttons (Test 1 | Test 2 | Exam) on Score Entry. Only the chosen column opens for typing; the other score columns are locked and show their values as plain text, so a score can no longer land in the wrong column.
+- Scores start locked. Tap a button to open that column, tap it again (or **Close**) to lock it. The open column is highlighted and shows its maximum.
+- Total, Position, Grade and Not taking work as before.
+
+## 3.15.1 — Score Entry column lines
+
+- Score Entry table now has a vertical line between every column (Test1, Test2, Exam, Total, Pos, Grade, Not taking), and score columns are centred.
+
 ## 3.15.0 — Class Backup for teachers
 
 - New **Class Backup** card on the class home screen (eighth card). Protected by the class access code like the other class tabs.

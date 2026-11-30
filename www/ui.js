@@ -720,7 +720,7 @@ function renderScoreEntry() {
         ${TERMS.map((t) => `<option value="${t}" ${t === scoreEntryState.term ? "selected" : ""}>TERM ${t}</option>`).join("")}
       </select>
       <div class="subtable-wrap" style="margin-top:12px;">
-        <table>
+        <table class="se-table">
           <thead><tr><th>SN</th><th>Student</th><th>Test1</th><th>Test2</th><th>Exam</th><th>Total</th><th>Pos</th><th>Grade</th><th title="Tick if this pupil does not take this subject (e.g. an elective they did not choose)">Not taking</th></tr></thead>
           <tbody id="seBody"></tbody>
         </table>
@@ -775,12 +775,12 @@ function renderScoreEntry() {
       const row = subjectRowFor(classId, scoreEntryState.term, scoreEntryState.subject, s.id, students);
       const off = row.notTaking ? "disabled" : "";
       return `
-        <tr data-row="${esc(s.id)}" ${row.notTaking ? 'style="opacity:.55;"' : ""}>
+        <tr data-row="${esc(s.id)}" ${row.notTaking ? 'class="se-nt-row"' : ""}>
           <td>${i + 1}</td>
-          <td>${studentTag(s)}</td>
-          <td><input type="number" class="se-input" ${off} data-student="${esc(s.id)}" data-field="test1" value="${row.entered.test1 ? row.test1 : ""}" min="0" max="${SCORE_MAX.test1}" style="width:56px;padding:4px;"></td>
-          <td><input type="number" class="se-input" ${off} data-student="${esc(s.id)}" data-field="test2" value="${row.entered.test2 ? row.test2 : ""}" min="0" max="${SCORE_MAX.test2}" style="width:56px;padding:4px;"></td>
-          <td><input type="number" class="se-input" ${off} data-student="${esc(s.id)}" data-field="exam" value="${row.entered.exam ? row.exam : ""}" min="0" max="${SCORE_MAX.exam}" style="width:56px;padding:4px;"></td>
+          <td class="se-name" title="${esc(s.name || "")}">${esc(seShortName(s, students))}</td>
+          ${seScoreCell(row, "test1", s.id, off)}
+          ${seScoreCell(row, "test2", s.id, off)}
+          ${seScoreCell(row, "exam", s.id, off)}
           <td class="se-total">${scoreEntryTotalHtml(row)}</td>
           <td class="se-pos">${row.hasAny ? row.position : "–"}</td>
           <td class="se-grade">${scoreEntryGradeHtml(row)}</td>
@@ -823,6 +823,22 @@ function renderScoreEntry() {
         if (invalid) rejectEntry(inp);
       });
     });
+  }
+
+  // First name only, so the pinned column stays narrow. If another pupil in the class has the same
+  // first name, the initial of the next name is added ("MERCY L.") so the two rows can't be confused.
+  function seShortName(s, list) {
+    const parts = String(s.name || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "(unnamed)";
+    const first = parts[0];
+    const clash = list.some((o) => o.id !== s.id &&
+      String(o.name || "").trim().split(/\s+/)[0].toUpperCase() === first.toUpperCase());
+    return clash && parts[1] ? first + " " + parts[1].charAt(0) + "." : first;
+  }
+
+  function seScoreCell(row, field, studentId, off) {
+    const shown = row.entered[field] ? row[field] : "";
+    return `<td><input type="number" class="se-input" ${off} data-student="${esc(studentId)}" data-field="${field}" value="${shown}" min="0" max="${SCORE_MAX[field]}" style="width:56px;padding:4px;"></td>`;
   }
 
   function refreshScoreEntryComputed() {
