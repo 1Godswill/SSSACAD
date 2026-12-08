@@ -5,6 +5,9 @@ name: Unpack uploaded zip and build APK
 #      main page of the repo (not inside a folder). Commit changes.
 #   2. This workflow starts by itself: it unpacks the zip over the repo, deletes the zip, and builds the APK.
 #   3. Open the run > Artifacts > download "ststephens-school-apk".
+# From v3.21.1 the workflow files inside the zip (.github/workflows) are applied too, so this file keeps
+# itself up to date - provided the UPDATES_TOKEN secret has the "Workflows: Read and write" permission
+# (see UPDATES-SETUP.md). Without it the zip's .github folder is ignored, exactly as before.
 # You can also run it by hand (Actions > this workflow > Run workflow): it unpacks a zip if one is
 # sitting in the repo, otherwise it just builds what is already there.
 
@@ -28,8 +31,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ secrets.UPDATES_TOKEN || github.token }}
 
       - name: Unpack the uploaded zip (if there is one)
+        env:
+          HAS_TOKEN: ${{ secrets.UPDATES_TOKEN != '' }}
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -53,8 +59,10 @@ jobs:
           fi
           proj=$(dirname "$cfg")
           echo "Project folder inside the zip: ${proj#$tmp}"
-          # GitHub does not let this workflow change files under .github, so the zip's .github is ignored.
-          rm -rf "$proj/.github" "$proj/.git" "$proj/__MACOSX" "$tmp/__MACOSX"
+          # GitHub only lets a workflow change files under .github when it pushes with a token that has the
+          # "Workflows" permission (UPDATES_TOKEN). Without that token the zip's .github is ignored.
+          rm -rf "$proj/.git" "$proj/__MACOSX" "$tmp/__MACOSX"
+          if [ "$HAS_TOKEN" != "true" ]; then rm -rf "$proj/.github"; fi
           # Replace the old copy of the project with the new one (keep .git, .github and the zip itself).
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name '*.zip' -exec rm -rf {} +
           cp -a "$proj"/. ./
@@ -64,9 +72,18 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nothing changed."
           else
-            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -q -m "Unpack $newest"
-            git push origin HEAD:"refs/heads/${GITHUB_REF_NAME}"
+            G() { git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" "$@"; }
+            # [skip ci]: a push made with a personal token would otherwise start this workflow a second time
+            G commit -q -m "Unpack $newest [skip ci]"
+            if ! git push origin HEAD:"refs/heads/${GITHUB_REF_NAME}"; then
+              echo "::warning::The push was refused (the token probably lacks the Workflows permission). Retrying without .github - the app itself is still updated."
+              git reset -q --soft HEAD~1
+              git reset -q HEAD -- .github
+              git checkout -q -- .github 2>/dev/null || true
+              git clean -fdq -- .github 2>/dev/null || true
+              G commit -q -m "Unpack $newest [skip ci]"
+              git push origin HEAD:"refs/heads/${GITHUB_REF_NAME}"
+            fi
           fi
 
       - uses: actions/setup-node@v4
@@ -88,6 +105,17 @@ jobs:
           echo "ROOT=$(dirname "$F")" >> "$GITHUB_ENV"
           echo "Project folder: $(dirname "$F")"
 
+      # Tells the app where to look for "is there a newer version?" (see UPDATES-SETUP.md).
+      # Skipped when the UPDATES_REPO variable has not been set, so nothing breaks without it.
+      - name: Point the app at its update file
+        env:
+          UPDATES_REPO: ${{ vars.UPDATES_REPO || format('{0}/sssacad-updates', github.repository_owner) }}
+          HAS_TOKEN: ${{ secrets.UPDATES_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then echo "UPDATES_TOKEN not set - update checking stays off."; exit 0; fi
+          sed -i "s#^const UPDATE_INFO_URL = .*#const UPDATE_INFO_URL = \"https://raw.githubusercontent.com/${UPDATES_REPO}/main/latest.json\";#" "$ROOT/www/version.js"
+          grep -n "UPDATE_INFO_URL" "$ROOT/www/version.js"
+
       - name: Build APK
         run: cd "$ROOT" && bash scripts/build-apk.sh
 
@@ -102,3 +130,29 @@ jobs:
           name: ststephens-school-apk
           path: out/ststephens-school.apk
           if-no-files-found: error
+
+      # Publishes the new APK + latest.json to the small PUBLIC updates repo, so every installed app
+      # can see that a newer version exists. Skipped (with a message) when UPDATES_REPO / UPDATES_TOKEN are not set.
+      - name: Publish the update for installed apps
+        env:
+          UPDATES_REPO: ${{ vars.UPDATES_REPO || format('{0}/sssacad-updates', github.repository_owner) }}
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${UPDATES_REPO:-}" ] || [ -z "${GH_TOKEN:-}" ]; then
+            echo "UPDATES_REPO / UPDATES_TOKEN not set - not publishing an update notice."; exit 0
+          fi
+          VER=$(grep -oP 'APP_VERSION = "\K[^"]+' "$ROOT/www/version.js")
+          # "What's new" = the newest section of CHANGELOG.md, without its heading and bold marks
+          NOTES=$(awk '/^## /{n++} n==1' "$ROOT/CHANGELOG.md" | tail -n +2 | sed 's/\*\*//g; s/^- //' | sed '/^[[:space:]]*$/d' | head -c 900)
+          APK_URL="https://github.com/${UPDATES_REPO}/releases/download/v${VER}/ststephens-school.apk"
+          gh release delete "v${VER}" --repo "$UPDATES_REPO" --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create "v${VER}" out/ststephens-school.apk --repo "$UPDATES_REPO" --title "Version ${VER}" --notes "$NOTES"
+          jq -n --arg v "$VER" --arg a "$APK_URL" --arg n "$NOTES" '{version:$v,apk:$a,notes:$n}' > latest.json
+          SHA=$(gh api "repos/${UPDATES_REPO}/contents/latest.json" --jq .sha 2>/dev/null || true)
+          if [ -n "$SHA" ]; then
+            gh api -X PUT "repos/${UPDATES_REPO}/contents/latest.json" -f message="Version ${VER}" -f content="$(base64 -w0 latest.json)" -f sha="$SHA" >/dev/null
+          else
+            gh api -X PUT "repos/${UPDATES_REPO}/contents/latest.json" -f message="Version ${VER}" -f content="$(base64 -w0 latest.json)" >/dev/null
+          fi
+          echo "Published version ${VER} to ${UPDATES_REPO}"
