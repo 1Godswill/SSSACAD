@@ -614,7 +614,7 @@ function renderAdminTab() {
       <div class="about-line"></div>
       <div class="about-bottom"><span>REPORT CARD SYSTEM</span><b class="no-caps">v${APP_VERSION}</b></div>
       <div class="about-last no-caps" data-sync-last>${typeof SyncBadge !== "undefined" ? esc(SyncBadge.lastLine()) : ""}</div>
-      ${typeof UpdateCheck !== "undefined" && UPDATE_INFO_URL ? `<button class="about-btn" id="checkUpdateBtn">🔄 Check for updates</button>
+      ${typeof UpdateCheck !== "undefined" ? `<button class="about-btn" id="checkUpdateBtn">🔄 Check for updates</button>
       <div id="checkUpdateText" style="font-size:11.5px;color:#9fb1b8;margin-top:6px;"></div>` : ""}
     </div>
   `;

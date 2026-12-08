@@ -32,7 +32,7 @@ Change the app, raise the version in `www/version.js` AND `package.json`, put wh
 - If you skip step 2's Workflows permission, everything still works except that the workflow file stops updating itself
   (the build log shows a yellow warning); you would paste it by hand when it changes.
 - If you skip the token completely, the old behaviour remains: unpack + build, but no update notice.
-- Phones show the notice when the app opens, when it returns to the front, and every 6 hours. Admin > App Version has a
+- Phones show the notice when the app opens, when it returns to the front, and every 20 minutes while the app is open. Admin > App Version has a
   **Check for updates** button for an instant check.
 - The first time, Android asks to allow installs from the browser ("Install unknown apps"). Allow it once.
 - Never delete the keystore in the main repo: it is what lets new APKs install over the old app.

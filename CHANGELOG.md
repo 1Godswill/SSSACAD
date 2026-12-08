@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.23.2 — Update checks every 20 minutes, Check button always visible
+
+- The installed app now looks for a new version when it opens, when it comes back to the front, and every **20 minutes** while it is open (was every 6 hours). The browser / web-app version also checks every 20 minutes (was 30).
+- **Admin > App Version > Check for updates** is now always shown. If the app was built without an update address it says exactly that, instead of hiding the button. In the browser version the button asks the app to look for a new version right now.
+
+## 3.23.1 — Sync badge fix
+
+- The header sync pill (and the one on Admin > About) always showed "Sync off" / stayed hidden, because it looked for `window.Sync`, which does not exist for a top-level `const`. It now finds Sync correctly, so the pill shows on the home dashboard and every screen once a Sync URL is entered.
+
 ## 3.23.0 — Sync indicator
 
 - A small pill now tells you whether this device's information is synced: **✓ Device Synced** (green), **↻ Syncing…** (blue), **Offline** (orange, no connection — changes are kept on the phone and sent later), **! Sync Error** (red, the server answered with a problem or took too long).

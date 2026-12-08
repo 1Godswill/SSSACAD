@@ -614,10 +614,11 @@ document.addEventListener("input", function (e) {
     });
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("service-worker.js", { updateViaCache: "none" }).then((reg) => {
+        window.__swReg = reg;
         const checkForUpdate = () => { if (navigator.onLine) reg.update().catch(() => {}); };
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
         window.addEventListener("online", checkForUpdate);
-        setInterval(checkForUpdate, 30 * 60 * 1000);
+        setInterval(checkForUpdate, 20 * 60 * 1000);
       }).catch((err) => {
         console.warn("Service worker registration failed:", err);
       });

@@ -4,12 +4,12 @@
    If that version is higher than this app's APP_VERSION it shows a green bar with a Download button and
    posts one Android notification (once per new version). Tapping Download opens the APK in the phone's
    browser; the phone installs it OVER the old app (same signing key) and all data is kept.
-   It checks when the app opens, when it comes back to the front, and every 6 hours. Offline = silently skipped. */
+   It checks when the app opens, when it comes back to the front, and every 20 minutes while the app is open. Offline = silently skipped. */
 (function () {
   "use strict";
   const SEEN_KEY = "updateNotifiedFor";
-  const EVERY_MS = 6 * 60 * 60 * 1000;
-  const MIN_GAP_MS = 10 * 60 * 1000;      // never ask more often than this unless the person taps "Check"
+  const EVERY_MS = 20 * 60 * 1000;
+  const MIN_GAP_MS = 5 * 60 * 1000;       // never ask more often than this unless the person taps "Check"
   let lastAsk = 0, snoozedFor = "";
 
   function parts(v) { return String(v || "0").split(".").map((n) => parseInt(n, 10) || 0); }
@@ -73,8 +73,17 @@
   /* force = true when the person taps "Check for updates": ignores the 10-minute gap and the "Later" snooze,
      and always answers with a message for the Admin card. */
   function check(force) {
+    // Browser / installed-web-app: the service worker is the updater. Ask it to look now; if a newer
+    // version exists the blue "update available" banner appears by itself.
+    if (!isNative()) {
+      const reg = window.__swReg;
+      if (!reg) return Promise.resolve({ ok: false, message: "Update checking is not available in this browser." });
+      if (!navigator.onLine) return Promise.resolve({ ok: false, message: "Could not check right now (are you online?)." });
+      return reg.update().then(() => ({ ok: true, message: "Checked (this is version " + APP_VERSION + "). If a newer version exists, an update bar appears in a few seconds." }))
+        .catch(() => ({ ok: false, message: "Could not check right now (are you online?)." }));
+    }
     const url = (typeof UPDATE_INFO_URL !== "undefined" && UPDATE_INFO_URL) || "";
-    if (!url) return Promise.resolve({ ok: false, message: "Update checking is not set up in this build." });
+    if (!url) return Promise.resolve({ ok: false, message: "This app was built without an update address, so it cannot look for updates. In GitHub, add the UPDATES_TOKEN secret (see UPDATES-SETUP.md), upload the zip again and install that new APK once by hand." });
     if (!force && Date.now() - lastAsk < MIN_GAP_MS) return Promise.resolve({ ok: true, message: "" });
     lastAsk = Date.now();
     if (force) snoozedFor = "";

@@ -18,7 +18,9 @@ const SyncBadge = (function () {
     off: '<span class="sb-dot" aria-hidden="true"></span>',
   };
 
-  function st() { return (window.Sync && Sync.getState) ? Sync.getState() : { state: "off", text: "", lastOkAt: 0 }; }
+  /* Sync is a top-level `const` in sync.js, so it is NOT a property of window: test with typeof, never window.Sync. */
+  function hasSync() { return typeof Sync !== "undefined" && Sync; }
+  function st() { return (hasSync() && Sync.getState) ? Sync.getState() : { state: "off", text: "", lastOkAt: 0 }; }
 
   function whenText(ts) {
     if (!ts) return "";
@@ -72,10 +74,10 @@ const SyncBadge = (function () {
       hb.addEventListener("click", () => {
         const x = st();
         if (typeof toast === "function") toast(x.text || LABEL[x.state]);
-        if (window.Sync && Sync.isConfigured() && x.state !== "syncing") Sync.syncNow({ force: true });
+        if (hasSync() && Sync.isConfigured() && x.state !== "syncing") Sync.syncNow({ force: true });
       });
     }
-    if (window.Sync && Sync.onState) Sync.onState(refresh);
+    if (hasSync() && Sync.onState) Sync.onState(refresh);
     // the "Last synced 5 min ago" style text and the first paint
     refresh();
     setInterval(refresh, 60000);
