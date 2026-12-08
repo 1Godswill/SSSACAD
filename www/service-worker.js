@@ -26,6 +26,7 @@ const APP_SHELL = [
   "./admin.js",
   "./promote.js",
   "./reminder.js",
+  "./update-check.js",
   "./export.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",

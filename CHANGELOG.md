@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.21.1 — Fully automatic upload-a-zip (build tooling only; the app itself is unchanged)
+
+- The upload-a-zip workflow now also applies the workflow files inside the zip, so the workflow updates itself and one zip upload does everything: unpack, build, publish the update notice. Needs the one-time token setup in UPDATES-SETUP.md.
+- The updates repo no longer needs a "variable": it is taken to be `YOURUSERNAME/sssacad-updates`.
+
+## 3.21.0 — "New version available" notice inside the app
+
+- The installed Android app now checks, when it opens, when it comes back to the front and every 6 hours, whether a newer version has been published. If there is one it shows a green bar (version number + what's new + **Download update**) and posts one Android notification. Tapping Download fetches the APK, which installs over the old app and keeps all data.
+- Admin > App Version has a **Check for updates** button.
+- The GitHub build now publishes each new APK and a small `latest.json` to a separate public "updates" repo (one-time setup: see UPDATES-SETUP.md). Without that setup nothing changes.
+
+## 3.20.0 — Practical courses, pinned SN, distinct name cards
+
+- **Practical courses** (any subject whose name starts with "Pract", e.g. Pract. Robotics, Pract. Sport, Pract. Agric) are now scored freely in Score Entry: Test 1, Test 2 and Exam can each take any number, as long as the three together do not go above **100**. A number that would push the total past 100 is refused ("Invalid entry"), same as before. All other subjects keep the usual limits (Test 1 + Test 2 up to 40, Exam up to 60). Restoring a class backup follows the same rule.
+- **SN is now pinned** on the left, just like the first name, in Score Entry and in the Register. The first name sits right beside it while the scores / weeks scroll.
+- **Name cards are slightly different from one another**: each pupil's card in the Students tab and in the Class Report has its own faint tint and a thin coloured edge. Colours go round in class order, so two pupils next to each other never share one.
+
 ## 3.19.0 — Pinned first name in Register, Broadsheet and Broadsheet Preview
 
 - **Register**, the **Broadsheet** tab and the Broadsheet **Preview** pop-up now work like Score Entry: the pupil's FIRST name stays pinned on the left while you scroll across the weeks / subjects, and the rest of the name scrolls away. Scrolled back to the start, the full name shows. In the Register, tapping either part of the name still opens the join/leave panel.

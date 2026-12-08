@@ -114,6 +114,21 @@ public class AlertsPlugin extends Plugin {
         call.resolve();
     }
 
+    /** Opens a web link (the app-update download) in the phone's own browser / download manager. https only. */
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        String url = call.getString("url", "");
+        if (url == null || !url.startsWith("https://")) { call.reject("https links only"); return; }
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Could not open the link");
+        }
+    }
+
     /** Saves a file (backup, Excel...) into the phone's Downloads folder. */
     @PluginMethod
     public void saveFile(final PluginCall call) {

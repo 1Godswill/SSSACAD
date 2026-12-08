@@ -68,7 +68,13 @@ function cbPlanRestore(classId, backup, term, mode) {
       ["test1", "test2", "exam"].forEach((field) => {
         if (!isEntered(rec[field])) return;
         const other = field === "test1" ? "test2" : field === "test2" ? "test1" : null;
-        const chk = checkScoreEntry(field, rec[field], other ? (isEntered(rec[other]) ? rec[other] : now[other]) : undefined);
+        // a practical course is limited to 100 across all three boxes instead of 40 / 40 / 60
+        const merged = isPracticalSubject(subj) ? {
+          test1: isEntered(rec.test1) ? rec.test1 : now.test1,
+          test2: isEntered(rec.test2) ? rec.test2 : now.test2,
+          exam: isEntered(rec.exam) ? rec.exam : now.exam
+        } : null;
+        const chk = checkScoreEntry(field, rec[field], other ? (isEntered(rec[other]) ? rec[other] : now[other]) : undefined, merged);
         if (!chk.ok) { plan.invalid++; return; }
         const had = isEntered(now[field]);
         if (!had) { plan.added++; plan.edits.push({ subj: subj, sid: sid, field: field, value: chk.value }); }

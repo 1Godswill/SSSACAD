@@ -606,10 +606,18 @@ function renderAdminTab() {
     <div class="card">
       <h2>App Version</h2>
       <div style="font-size:13px;">St Stephen's Report Card System — <b>feg-tech ${APP_VERSION}</b></div>
+      ${typeof UpdateCheck !== "undefined" && UPDATE_INFO_URL ? `<button class="btn secondary" id="checkUpdateBtn" style="margin-top:10px;">🔄 Check for updates</button>
+      <div id="checkUpdateText" style="font-size:12.5px;color:var(--muted);margin-top:6px;"></div>` : ""}
     </div>
   `;
 
   document.getElementById("addClassBtn").addEventListener("click", openClassPicker);
+  const cuBtn = document.getElementById("checkUpdateBtn");
+  if (cuBtn) cuBtn.addEventListener("click", () => {
+    const out = document.getElementById("checkUpdateText");
+    out.textContent = "Checking…";
+    UpdateCheck.check(true).then((r) => { out.textContent = r.message; });
+  });
   wirePromoteCard();
   const stdBtn = document.getElementById("standardizeClassesBtn");
   if (stdBtn) stdBtn.addEventListener("click", runStandardizeClasses);

@@ -824,14 +824,33 @@ function addSubjectToClass(classId, subjectName) {
    may split it 20 + 20, or use a single test worth up to 40. Each test alone may go up to 40. */
 const CA_MAX = 40;
 const SCORE_MAX = { test1: CA_MAX, test2: CA_MAX, exam: 60 };
+/* Practical courses ("Pract. Robotics", "Pract. Sport", "Practical ..." — any subject whose name starts with
+   "Pract") are scored freely: Test 1, Test 2 and Exam can each be any number, as long as the three of them
+   together never go above 100. */
+const PRACTICAL_MAX = 100;
+function isPracticalSubject(subjectName) {
+  return /^pract/i.test(String(subjectName == null ? "" : subjectName).trim());
+}
+/* What is left of the 100 for one box of a practical course, given what is already in the other two boxes. */
+function practicalRoomLeft(field, rec) {
+  let used = 0;
+  ["test1", "test2", "exam"].forEach((f) => {
+    if (f !== field && rec && isEntered(rec[f])) used += Number(rec[f]);
+  });
+  return Math.max(0, PRACTICAL_MAX - used);
+}
 /* Entry checks. A number outside the allowed range is REFUSED ({ ok:false }), never quietly changed to
-   the nearest allowed value. A blank box is fine: it clears the entry. */
-function checkScoreEntry(field, raw, otherTestValue) {
+   the nearest allowed value. A blank box is fine: it clears the entry.
+   practicalRec: pass the pupil's current { test1, test2, exam } for a PRACTICAL course (see above) and the
+   normal 40 / 40 / 60 limits are replaced by "100 in total across the three boxes". Leave it out otherwise. */
+function checkScoreEntry(field, raw, otherTestValue, practicalRec) {
   if (raw === "" || raw == null) return { ok: true, value: undefined };
   const n = Number(raw);
   let max = SCORE_MAX[field] || 0;
-  // Test 1 + Test 2 combined must not exceed CA_MAX: the other test's score reduces what is left.
-  if (field === "test1" || field === "test2") {
+  if (practicalRec) {
+    max = practicalRoomLeft(field, practicalRec);
+  } else if (field === "test1" || field === "test2") {
+    // Test 1 + Test 2 combined must not exceed CA_MAX: the other test's score reduces what is left.
     const other = Number(otherTestValue);
     if (otherTestValue !== undefined && otherTestValue !== null && otherTestValue !== "" && isFinite(other)) {
       max = Math.min(max, CA_MAX - other);

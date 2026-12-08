@@ -117,6 +117,19 @@ function hashStr(s) {
 
 function tagColorFor(id) { return TAG_PALETTE[hashStr(id || "x") % TAG_PALETTE.length]; }
 
+/* A very light, per-pupil tint for the name cards (Students tab, Class Report): the colour goes round the
+   palette by the pupil's place in the class list, so two pupils side by side never get the same one.
+   Kept faint on purpose: a whisper of background, a soft outline and a thin coloured edge on the left. */
+function hexToRgba(hex, a) {
+  const h = String(hex || "#2f6feb").replace("#", "");
+  const n = parseInt(h.length === 3 ? h.replace(/(.)/g, "$1$1") : h, 16) || 0;
+  return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+}
+function nameCardStyle(index) {
+  const c = TAG_PALETTE[((index % TAG_PALETTE.length) + TAG_PALETTE.length) % TAG_PALETTE.length];
+  return "background:" + hexToRgba(c.fg, 0.07) + ";border:1px solid " + hexToRgba(c.fg, 0.28) + ";border-left:4px solid " + hexToRgba(c.fg, 0.7) + ";";
+}
+
 function initialsFor(name) {
   const parts = (name || "").trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
@@ -628,7 +641,7 @@ function renderStudents() {
       <div class="student-row" data-id="${esc(s.id)}" style="margin-bottom:8px;">
         <div class="row" style="align-items:center;">
           <span class="sn-badge" style="flex:0 0 auto;min-width:20px;text-align:right;color:var(--muted);font-size:12px;font-weight:600;">${i + 1}.</span>
-          <button type="button" class="stu-name-btn" data-toggle="${esc(s.id)}" aria-expanded="${open}" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;padding:9px 10px;border:1px solid var(--border);border-radius:9px;background:#fff;color:var(--text);font:inherit;font-size:14px;cursor:pointer;">
+          <button type="button" class="stu-name-btn" data-toggle="${esc(s.id)}" aria-expanded="${open}" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;padding:9px 10px;${nameCardStyle(i)}border-radius:9px;color:var(--text);font:inherit;font-size:14px;cursor:pointer;">
             <span style="white-space:normal;word-break:break-word;${s.name ? "" : "color:var(--muted);"}">${s.name ? esc(s.name) : "Tap to enter name"}</span>
             <span aria-hidden="true" style="flex:0 0 auto;color:var(--muted);font-size:11px;">${open ? "▲" : "▼"}</span>
           </button>
@@ -733,6 +746,7 @@ function renderScoreEntry() {
       <select id="seTerm">
         ${TERMS.map((t) => `<option value="${t}" ${t === scoreEntryState.term ? "selected" : ""}>TERM ${t}</option>`).join("")}
       </select>
+      ${isPracticalSubject(scoreEntryState.subject) ? `<div style="margin-top:12px;padding:8px 10px;border-radius:10px;background:var(--brand-light);border-left:4px solid var(--brand);font-size:12.5px;">Practical course: type Test1, Test2 and Exam freely — together they can be up to <b>100</b>.</div>` : ""}
       <div class="subtable-wrap" style="margin-top:12px;">
         <table class="se-table">
           <thead><tr><th>SN</th><th>Student</th><th class="se-rest"></th><th>Test1</th><th>Test2</th><th>Exam</th><th>Total</th><th>Pos</th><th>Grade</th><th title="Tick if this pupil does not take this subject (e.g. an elective they did not choose)">Not taking</th></tr></thead>
@@ -820,7 +834,10 @@ function renderScoreEntry() {
         const otherField = field === "test1" ? "test2" : field === "test2" ? "test1" : null;
         const otherVal = otherField && scores[classId] && scores[classId][term] && scores[classId][term][subj] &&
           scores[classId][term][subj][studentId] ? scores[classId][term][subj][studentId][otherField] : undefined;
-        let check = checkScoreEntry(field, raw, otherVal);
+        const curRec = (scores[classId] && scores[classId][term] && scores[classId][term][subj] &&
+          scores[classId][term][subj][studentId]) || {};
+        // practical courses: any box up to 100, all three together at most 100
+        let check = checkScoreEntry(field, raw, otherVal, isPracticalSubject(subj) ? curRec : null);
         const invalid = !check.ok;
         if (invalid) check = { ok: true, value: undefined };   // refused number: the box (and that entry) is left blank
         const clamped = check.value;
@@ -846,9 +863,17 @@ function renderScoreEntry() {
   // the rest of the name scrolls away normally, so scrolled back to the start the whole name reads in full.
   function seNameParts(s) { return splitPupilName(s); }
 
+  // the box's maximum: 40 / 40 / 60 normally; for a practical course whatever is left of the 100
+  function seMaxFor(field, row) {
+    if (!isPracticalSubject(scoreEntryState.subject)) return SCORE_MAX[field];
+    const rec = {};
+    ["test1", "test2", "exam"].forEach((f) => { if (row.entered && row.entered[f]) rec[f] = row[f]; });
+    return practicalRoomLeft(field, rec);
+  }
+
   function seScoreCell(row, field, studentId, off) {
     const shown = row.entered[field] ? row[field] : "";
-    return `<td><input type="number" class="se-input" ${off} data-student="${esc(studentId)}" data-field="${field}" value="${shown}" min="0" max="${SCORE_MAX[field]}" style="width:56px;padding:4px;"></td>`;
+    return `<td><input type="number" class="se-input" ${off} data-student="${esc(studentId)}" data-field="${field}" value="${shown}" min="0" max="${seMaxFor(field, row)}" style="width:56px;padding:4px;"></td>`;
   }
 
   function refreshScoreEntryComputed() {
@@ -859,6 +884,9 @@ function renderScoreEntry() {
       tr.querySelector(".se-total").innerHTML = scoreEntryTotalHtml(row);
       tr.querySelector(".se-pos").textContent = row.hasAny ? row.position : "–";
       tr.querySelector(".se-grade").innerHTML = scoreEntryGradeHtml(row);
+      if (isPracticalSubject(scoreEntryState.subject)) {
+        tr.querySelectorAll(".se-input").forEach((box) => { box.max = String(seMaxFor(box.dataset.field, row)); });
+      }
     });
   }
 }
@@ -1168,10 +1196,12 @@ function renderClassReport() {
       return a.position - b.position;
     });
 
+    const orderIdx = {};
+    students.forEach((st, k) => { orderIdx[st.id] = k; });
     list.innerHTML = rows.map((r) => {
       const open = classReportState.openId === r.student.id;
       return `
-        <div class="studentcard">
+        <div class="studentcard" style="${nameCardStyle(orderIdx[r.student.id] || 0)}">
           <div class="toprow" data-toggle="${esc(r.student.id)}">
             <div style="display:flex;align-items:center;">
               <span class="rank-pill">${r.hasAny ? r.position : "–"}</span>
