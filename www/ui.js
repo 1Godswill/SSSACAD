@@ -5,7 +5,7 @@ function esc(s) { return (s ?? "").toString().replace(/[&<>"']/g, (c) => ({ "&":
 const NO_CLASSES_HTML = `
   <div class="card">
     <h2>No classes yet</h2>
-    <p style="font-size:13px;color:var(--muted);">Tap "+ Class" above to add your first class, then add students to it from the Students tab.</p>
+    <p style="font-size:12px;color:var(--muted);">Tap "+ Class" above to add your first class, then add students to it from the Students tab.</p>
   </div>
 `;
 
@@ -34,7 +34,7 @@ function showEntryError(inp) {
   const tip = document.createElement("div");
   tip.className = "no-print";
   tip.textContent = "Invalid entry 🚫";
-  tip.style.cssText = "position:fixed;z-index:9999;background:#c62828;color:#fff;font-size:13px;font-weight:400;"
+  tip.style.cssText = "position:fixed;z-index:9999;background:#c62828;color:#fff;font-size:12px;font-weight:400;"
     + "padding:4px 9px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none;";
   document.body.appendChild(tip);
   const r = inp.getBoundingClientRect();
@@ -258,7 +258,7 @@ function openExportPreview(headline, sheetsHtml, onExcel, onPdf) {
       </div>
       <div class="preview-scroll">
         ${sheetsHtml.map((s) => `<div class="preview-page" style="width:100%;max-width:820px;padding:16px;">
-          <h3 style="margin:0 0 8px;font-size:14px;color:var(--tabAccentDark, var(--green-dark));">${esc(s.title)}</h3>
+          <h3 style="margin:0 0 8px;font-size:13px;color:var(--tabAccentDark, var(--green-dark));">${esc(s.title)}</h3>
           ${s.html}
         </div>`).join("")}
       </div>
@@ -543,7 +543,7 @@ function renderClassBar() {
   // Admin tab, still locked (PIN screen): just a way back out.
   if (inAdmin) {
     el.innerHTML = `
-      <div style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:13.5px;">Admin</div>
+      <div style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:12.5px;">Admin</div>
       <button type="button" class="btn small secondary" id="switchClassBtn">⇦ Exit Admin</button>
     `;
     document.getElementById("switchClassBtn").addEventListener("click", exitAdmin);
@@ -554,7 +554,7 @@ function renderClassBar() {
   const currentId = getCurrentClassId();
   const cls = loadClasses().find((c) => c.id === currentId);
   el.innerHTML = `
-    <div style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:13.5px;">${esc(cls ? cls.name : "No class selected")}</div>
+    <div style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:12.5px;">${esc(cls ? cls.name : "No class selected")}</div>
     <button type="button" class="btn small secondary" id="switchClassBtn">⇄ Switch Class</button>
   `;
   document.getElementById("switchClassBtn").addEventListener("click", openGateAtPicker);
@@ -569,7 +569,7 @@ function guardClassLock(el, classId) {
   el.innerHTML = `
     <div class="card">
       <h2>🔒 ${esc(cls ? cls.name : "This class")} is locked</h2>
-      <p style="font-size:13px;color:var(--muted);">Enter the access code set for this class by the admin to continue.</p>
+      <p style="font-size:12px;color:var(--muted);">Enter the access code set for this class by the admin to continue.</p>
       <div class="row">
         <input type="password" id="classCodeInput" placeholder="Access code" style="padding:8px;">
         <button class="btn" id="classCodeBtn">Unlock</button>
@@ -603,13 +603,13 @@ function renderStudents() {
   const announcementHtml = ann.text ? `
     <div class="card" style="background:var(--warning-bg);border-left:4px solid var(--warning);">
       <h2 style="margin:0 0 6px;color:#9a6c10;">📢 Announcement</h2>
-      <div style="white-space:pre-wrap;font-size:13.5px;">${esc(ann.text)}</div>
+      <div style="white-space:pre-wrap;font-size:12.5px;">${esc(ann.text)}</div>
     </div>` : "";
   el.innerHTML = `
     ${announcementHtml}
     <div class="card">
       <h2>Students — ${esc(cls ? cls.name : "")} (${students.length})</h2>
-      <p style="font-size:12px;color:var(--muted);margin:-4px 0 10px;">Tap a name to edit it, set gender or remove. Drag ${iconSvg("grip")} to match your paper register's order — that order carries through to Register and Score Entry.</p>
+      <p style="font-size:11px;color:var(--muted);margin:-4px 0 10px;">Tap a name to edit it, set gender or remove. Drag ${iconSvg("grip")} to match your paper register's order — that order carries through to Register and Score Entry.</p>
       <div id="studentList"></div>
       <button class="btn" id="addStudentBtn">+ Add Student</button>
       <button class="btn secondary" id="printClassBioStudentsBtn">🖨 Print Class Bio</button>
@@ -640,10 +640,10 @@ function renderStudents() {
       return `
       <div class="student-row" data-id="${esc(s.id)}" style="margin-bottom:8px;">
         <div class="row" style="align-items:center;">
-          <span class="sn-badge" style="flex:0 0 auto;min-width:20px;text-align:right;color:var(--muted);font-size:12px;font-weight:600;">${i + 1}.</span>
-          <button type="button" class="stu-name-btn" data-toggle="${esc(s.id)}" aria-expanded="${open}" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;padding:9px 10px;${nameCardStyle(i)}border-radius:9px;color:var(--text);font:inherit;font-size:14px;cursor:pointer;">
+          <span class="sn-badge" style="flex:0 0 auto;min-width:20px;text-align:right;color:var(--muted);font-size:11px;font-weight:600;">${i + 1}.</span>
+          <button type="button" class="stu-name-btn" data-toggle="${esc(s.id)}" aria-expanded="${open}" style="flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;padding:9px 10px;${nameCardStyle(i)}border-radius:9px;color:var(--text);font:inherit;font-size:13px;cursor:pointer;">
             <span style="white-space:normal;word-break:break-word;${s.name ? "" : "color:var(--muted);"}">${s.name ? esc(s.name) : "Tap to enter name"}</span>
-            <span aria-hidden="true" style="flex:0 0 auto;color:var(--muted);font-size:11px;">${open ? "▲" : "▼"}</span>
+            <span aria-hidden="true" style="flex:0 0 auto;color:var(--muted);font-size:10px;">${open ? "▲" : "▼"}</span>
           </button>
           <span class="drag-handle" title="Drag to reorder">${iconSvg("grip")}</span>
         </div>
@@ -746,14 +746,14 @@ function renderScoreEntry() {
       <select id="seTerm">
         ${TERMS.map((t) => `<option value="${t}" ${t === scoreEntryState.term ? "selected" : ""}>TERM ${t}</option>`).join("")}
       </select>
-      ${isPracticalSubject(scoreEntryState.subject) ? `<div style="margin-top:12px;padding:8px 10px;border-radius:10px;background:var(--brand-light);border-left:4px solid var(--brand);font-size:12.5px;">Practical course: type Test1, Test2 and Exam freely — together they can be up to <b>100</b>.</div>` : ""}
+      ${isPracticalSubject(scoreEntryState.subject) ? `<div style="margin-top:12px;padding:8px 10px;border-radius:10px;background:var(--brand-light);border-left:4px solid var(--brand);font-size:11.5px;">Practical course: type Test1, Test2 and Exam freely — together they can be up to <b>100</b>.</div>` : ""}
       <div class="subtable-wrap" style="margin-top:12px;">
         <table class="se-table">
           <thead><tr><th>SN</th><th>Student</th><th class="se-rest"></th><th>Test1</th><th>Test2</th><th>Exam</th><th>Total</th><th>Pos</th><th>Grade</th><th title="Tick if this pupil does not take this subject (e.g. an elective they did not choose)">Not taking</th></tr></thead>
           <tbody id="seBody"></tbody>
         </table>
       </div>
-      <p style="font-size:12px;color:var(--muted);margin-top:8px;">Leave a box blank if a pupil was absent or the score is not in yet; type 0 for a real zero. Tick <b>Not taking</b> for a pupil who does not do this subject at all — they are left out of its ranking and class average, it does not appear on their report card, and their overall average uses only the subjects they take.</p>
+      <p style="font-size:11px;color:var(--muted);margin-top:8px;">Leave a box blank if a pupil was absent or the score is not in yet; type 0 for a real zero. Tick <b>Not taking</b> for a pupil who does not do this subject at all — they are left out of its ranking and class average, it does not appear on their report card, and their overall average uses only the subjects they take.</p>
     </div>
   `;
   const subjectSelect = document.getElementById("seSubject");
@@ -919,13 +919,13 @@ function renderRegister() {
   el.innerHTML = `
     <div class="card">
       <h2>Register — School Opens Per Week</h2>
-      <p style="font-size:12px;color:var(--muted);">One running attendance log for this class. Each week belongs to a term, so every report card counts only its own term's weeks (Annual counts them all). Enter how many days school ran each week, then each student's days present.</p>
+      <p style="font-size:11px;color:var(--muted);">One running attendance log for this class. Each week belongs to a term, so every report card counts only its own term's weeks (Annual counts them all). Enter how many days school ran each week, then each student's days present.</p>
       <label>Show weeks &amp; totals for</label>
       <select id="regTerm">
         <option value="A" ${viewTerm === "A" ? "selected" : ""}>Whole year</option>
         ${TERM_TAGS.map((t) => `<option value="${t}" ${viewTerm === t ? "selected" : ""}>${termLabel(t)}</option>`).join("")}
       </select>
-      ${unassigned ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--warning-bg);border-left:4px solid var(--warning);font-size:12.5px;">
+      ${unassigned ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--warning-bg);border-left:4px solid var(--warning);font-size:11.5px;">
         <b>${unassigned} week${unassigned === 1 ? "" : "s"} not assigned to a term yet</b> — counted as Term 1 for now. In the <b>Term</b> row below, pick the term on the first week of Term 2 (and of Term 3): that week and every later week of the same term move together.</div>` : ""}
       <div class="subtable-wrap" style="margin-top:10px;">
         <table>
@@ -943,7 +943,7 @@ function renderRegister() {
     </div>
     <div class="card">
       <h2>Weekly Attendance Per Student</h2>
-      <p style="font-size:12px;color:var(--muted);">Tap a student's name to set when they joined or left, for students who didn't resume on day one — weeks before joining / after leaving are excluded from their attendance %, and a partial week is prorated by eligible days rather than counted as a full week. Present / Absent / % below cover the <b>${esc(viewLabel)}</b>.</p>
+      <p style="font-size:11px;color:var(--muted);">Tap a student's name to set when they joined or left, for students who didn't resume on day one — weeks before joining / after leaving are excluded from their attendance %, and a partial week is prorated by eligible days rather than counted as a full week. Present / Absent / % below cover the <b>${esc(viewLabel)}</b>.</p>
       <div class="subtable-wrap">
         <table class="reg-table">
           <thead><tr><th>SN</th><th>Student</th><th class="se-rest"></th>${visible.map((i) => `<th>Wk${i + 1}</th>`).join("")}<th>Present</th><th>Absent</th><th>Percent</th><th>Rating</th></tr></thead>
@@ -1012,13 +1012,13 @@ function renderRegister() {
         <tr class="enroll-row">
           <td colspan="${colCount}">
             <div class="row" style="flex-wrap:wrap;gap:10px;padding:8px 0;">
-              <div><label style="font-size:11px;">Joined in Week</label><br>
+              <div><label style="font-size:10px;">Joined in Week</label><br>
                 <input type="number" min="1" max="${nWeeks || 1}" class="enroll-input" data-student="${esc(s.id)}" data-field="joinWeek" value="${(s.joinWeek != null && s.joinWeek !== "") ? Number(s.joinWeek) + 1 : ""}" placeholder="1" style="width:64px;padding:4px;"></div>
-              <div><label style="font-size:11px;">Eligible days that week</label><br>
+              <div><label style="font-size:10px;">Eligible days that week</label><br>
                 <input type="number" min="0" class="enroll-input" data-student="${esc(s.id)}" data-field="joinEligibleDays" value="${s.joinEligibleDays ?? ""}" placeholder="full week" style="width:90px;padding:4px;"></div>
-              <div><label style="font-size:11px;">Left after Week</label><br>
+              <div><label style="font-size:10px;">Left after Week</label><br>
                 <input type="number" min="1" max="${nWeeks || 1}" class="enroll-input" data-student="${esc(s.id)}" data-field="leaveWeek" value="${(s.leaveWeek != null && s.leaveWeek !== "") ? Number(s.leaveWeek) + 1 : ""}" placeholder="still enrolled" style="width:100px;padding:4px;"></div>
-              <div><label style="font-size:11px;">Eligible days that week</label><br>
+              <div><label style="font-size:10px;">Eligible days that week</label><br>
                 <input type="number" min="0" class="enroll-input" data-student="${esc(s.id)}" data-field="leaveEligibleDays" value="${s.leaveEligibleDays ?? ""}" placeholder="full week" style="width:90px;padding:4px;"></div>
             </div>
           </td>
@@ -1160,7 +1160,7 @@ function renderClassReport() {
     </div>
     <div class="card">
       <h2>Export</h2>
-      <p style="font-size:12px;color:var(--muted);">Covers this class only — see Preview before downloading. (All classes: Admin tab.)</p>
+      <p style="font-size:11px;color:var(--muted);">Covers this class only — see Preview before downloading. (All classes: Admin tab.)</p>
       <div class="row">
         <button class="btn secondary" id="crPreviewBtn">👁 Preview</button>
         <button class="btn" id="crExcelBtn">⬇ Excel</button>
@@ -1447,7 +1447,7 @@ function renderReportCard() {
     box.innerHTML = `
       <div class="card no-print">
         <h2>Class teacher's comment</h2>
-        <p style="font-size:12px;color:var(--muted);margin-bottom:6px;">${esc(s.name || "This pupil")} · ${termLabel(term)}. ${custom ? "Your own comment is showing." : "Suggested from the pupil's average — change it to write your own."}</p>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:6px;">${esc(s.name || "This pupil")} · ${termLabel(term)}. ${custom ? "Your own comment is showing." : "Suggested from the pupil's average — change it to write your own."}</p>
         <textarea id="rcComment" rows="2" style="width:100%;padding:8px;font:inherit;">${esc(current)}</textarea>
         ${custom ? `<button class="btn small secondary" id="rcCommentReset" style="margin-top:6px;">Use the suggested comment</button>` : ""}
       </div>`;
@@ -1469,7 +1469,7 @@ function backupRestoreCardHtml() {
   return `
     <div class="card no-print">
       <h2>Backup & Restore (this device)</h2>
-      <p style="font-size:12.5px;color:var(--muted);">
+      <p style="font-size:11.5px;color:var(--muted);">
         Download a backup file regularly and keep it somewhere safe (email it to yourself, save it to a
         cloud drive folder) — and use it to restore this device, or to carry data over to another device.
         A backup contains every class and its access code, but never the Admin PIN.
@@ -1479,7 +1479,7 @@ function backupRestoreCardHtml() {
         <button class="btn secondary" id="restoreBtn">⬆ Restore From Backup</button>
       </div>
       <input type="file" id="restoreFileInput" accept="application/json" style="display:none;">
-      <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">Restoring replaces this device's current classes, students, scores, attendance and announcements with what's in the backup file.</p>
+      <p style="font-size:10.5px;color:var(--muted);margin-top:6px;">Restoring replaces this device's current classes, students, scores, attendance and announcements with what's in the backup file.</p>
     </div>
   `;
 }
@@ -1558,7 +1558,7 @@ function renderBroadsheet() {
         <button class="btn" id="bsPrintBtn">🖨 Print / PDF</button>
         <button class="btn" id="bsExcelBtn">⬇ Excel (this class)</button>
       </div>
-      <p style="font-size:11.5px;color:var(--muted);margin-top:8px;">Always prints A4 landscape. More than ${BS_SUBJECTS_PER_PAGE} subjects automatically split across multiple pages, each repeating S/N and Student Name.</p>
+      <p style="font-size:10.5px;color:var(--muted);margin-top:8px;">Always prints A4 landscape. More than ${BS_SUBJECTS_PER_PAGE} subjects automatically split across multiple pages, each repeating S/N and Student Name.</p>
     </div>
     <div id="bsBody"></div>
   `;

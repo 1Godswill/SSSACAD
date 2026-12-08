@@ -18,8 +18,44 @@ const Sync = (function () {
   function setConfig(cfg) { DB.set("syncConfig", cfg); }
   function isConfigured() { const cfg = getConfig(); return !!(cfg && cfg.url); }
 
-  function setStatus(text) { statusListeners.forEach((fn) => fn(text)); }
+  /* ---- Sync state for the little indicator (header badge + Admin card) ----
+     One of: "synced" | "syncing" | "offline" | "error" | "off" (no Sync URL entered yet). */
+  let state = "off", stateText = "";
+  let lastOkAt = 0;
+  try { lastOkAt = Number(localStorage.getItem("syncLastOkAt")) || 0; } catch (e) { /* ignore */ }
+  let stateListeners = [];
+  function classify(text) {
+    if (/couldn.t reach|error|timed out/i.test(text)) return "error";
+    if (/offline/i.test(text)) return "offline";
+    if (/syncing/i.test(text)) return "syncing";
+    if (/^synced/i.test(text)) return "synced";
+    return "off";
+  }
+  function getState() {
+    if (!isConfigured()) return { state: "off", text: "Sync is not set up on this device", lastOkAt: lastOkAt };
+    let st = state;
+    if (!stateText) st = navigator.onLine ? "syncing" : "offline";   // before the first attempt finishes
+    return { state: st, text: stateText, lastOkAt: lastOkAt };
+  }
+  function setStatus(text) {
+    state = classify(text); stateText = text;
+    if (state === "synced") {
+      lastOkAt = Date.now();
+      try { localStorage.setItem("syncLastOkAt", String(lastOkAt)); } catch (e) { /* ignore */ }
+    }
+    statusListeners.forEach((fn) => fn(text));
+    stateListeners.forEach((fn) => fn(getState()));
+  }
   function onStatus(fn) { statusListeners.push(fn); }
+  function onState(fn) { stateListeners.push(fn); }
+
+  // A failed request is "Offline" when the phone simply could not reach the server (no data / no Wi-Fi /
+  // server unreachable), and "Sync error" when the server answered with a problem (e.g. HTTP 500) or timed out.
+  function isNetworkFailure(err) { return /failed to fetch|load failed|networkerror|network error|network request failed/i.test(String(err || "")); }
+  function failStatus(err, what) {
+    if (isNetworkFailure(err)) setStatus("Offline — couldn't connect to the server, changes are kept on this device and will sync later");
+    else setStatus("Sync error: " + (what ? what + " — " : "") + (err || "check the Sync URL"));
+  }
 
   // Debounced: several edits in quick succession collapse into one sync
   // attempt a moment later, instead of firing a request per keystroke/save.
@@ -28,27 +64,37 @@ const Sync = (function () {
     notifyTimer = setTimeout(() => { if (isConfigured()) syncNow(); }, 1200);
   }
 
+  // A request that never answers would leave the indicator on "Syncing…" forever, so give up after 25 s.
+  function withTimeout(opts) {
+    if (typeof AbortController === "undefined") return { opts: opts, done: () => {} };
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 25000);
+    return { opts: Object.assign({}, opts, { signal: ctl.signal }), done: () => clearTimeout(t) };
+  }
+  function errText(e) { return (e && e.name === "AbortError") ? "timed out" : ((e && e.message) || "network error"); }
   async function pull(cfg) {
+    const w = withTimeout({ method: "GET", cache: "no-cache" });
     try {
-      const res = await fetch(cfg.url.replace(/\/$/, "") + "/", { method: "GET", cache: "no-cache" });
+      const res = await fetch(cfg.url.replace(/\/$/, "") + "/", w.opts);
       if (!res.ok) return { ok: false, error: "HTTP " + res.status };
       return await res.json();
     } catch (e) {
-      return { ok: false, error: e.message || "network error" };
-    }
+      return { ok: false, error: errText(e) };
+    } finally { w.done(); }
   }
   async function push(cfg, sections) {
+    const w = withTimeout({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sections: sections }),
+    });
     try {
-      const res = await fetch(cfg.url.replace(/\/$/, "") + "/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sections: sections }),
-      });
+      const res = await fetch(cfg.url.replace(/\/$/, "") + "/", w.opts);
       if (!res.ok) return { ok: false, error: "HTTP " + res.status };
       return await res.json();
     } catch (e) {
-      return { ok: false, error: e.message || "network error" };
-    }
+      return { ok: false, error: errText(e) };
+    } finally { w.done(); }
   }
 
   const LOADERS = {
@@ -330,7 +376,7 @@ const Sync = (function () {
     try {
       if (typeof touchDeviceHeartbeat === "function") touchDeviceHeartbeat(force);
       const remoteRaw = await pull(cfg);
-      if (remoteRaw.ok === false) { setStatus("Sync error: " + (remoteRaw.error || "check the Sync URL")); return; }
+      if (remoteRaw.ok === false) { failStatus(remoteRaw.error, ""); return; }
       const remoteSections = normalizeRemote(remoteRaw);
       const first = applyRemoteSections(remoteSections);
       if (window.Alerts) window.Alerts.afterSync(); // buzz / announcement rings
@@ -347,7 +393,7 @@ const Sync = (function () {
         pulledAny = pulledAny || second.pulledAny;
         if (window.Alerts) window.Alerts.afterSync();
       } else if (pushResult && pushResult.ok === false) {
-        setStatus("Synced locally, but couldn't reach the server to push: " + (pushResult.error || ""));
+        failStatus(pushResult.error, "couldn't send your changes");
         // Local data can still have changed from the pull-merge above even
         // though the push itself failed — only skip the render when
         // nothing actually changed.
@@ -365,7 +411,7 @@ const Sync = (function () {
       // re-render when a remote change actually needs to be shown.
       if (pulledAny && typeof renderAll === "function") renderAll();
     } catch (e) {
-      setStatus("Sync error: " + e.message);
+      failStatus(e && e.message, "");
     } finally {
       syncing = false;
     }
@@ -380,13 +426,14 @@ const Sync = (function () {
       if (isConfigured() && navigator.onLine && document.visibilityState === "visible") syncNow();
     }, POLL_MS);
     window.addEventListener("online", () => { if (isConfigured()) syncNow(); });
+    window.addEventListener("offline", () => { if (isConfigured()) setStatus("Offline — changes saved on this device, will sync when online"); });
     window.addEventListener("focus", () => { if (isConfigured()) syncNow(); });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && isConfigured()) syncNow();
     });
   }
 
-  return { getConfig, setConfig, isConfigured, syncNow, notifyLocalChange, onStatus, startBackgroundSync,
+  return { getConfig, setConfig, isConfigured, syncNow, notifyLocalChange, onStatus, onState, getState, startBackgroundSync,
     _collectLocalSections: collectLocalSections, _applyRemoteSections: applyRemoteSections, _normalizeRemote: normalizeRemote };
 })();
 

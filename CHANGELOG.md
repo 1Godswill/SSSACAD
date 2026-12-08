@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.23.0 — Sync indicator
+
+- A small pill now tells you whether this device's information is synced: **✓ Device Synced** (green), **↻ Syncing…** (blue), **Offline** (orange, no connection — changes are kept on the phone and sent later), **! Sync Error** (red, the server answered with a problem or took too long).
+- It sits in the header (tap it to see the details and sync again) and on the new dark About card in Admin, which also shows when the last successful sync happened. Hidden until a Sync URL has been entered.
+- A sync that never gets an answer now gives up after 25 seconds instead of staying on "Syncing…" forever.
+- A failed sync caused by no internet is now reported as **Offline**; only real server problems or time-outs are **Sync Error**.
+
+## 3.22.0 — Smaller text, more room
+
+- All on-screen text is 1 px smaller (never below 8 px).
+- The page edges are tighter: less empty space left and right of the cards, inside the cards and in the table cells, so tables and names get more width.
+- The printed report card, the broadsheet and the exports are NOT changed: they keep their designed sizes.
+
 ## 3.21.1 — Fully automatic upload-a-zip (build tooling only; the app itself is unchanged)
 
 - The upload-a-zip workflow now also applies the workflow files inside the zip, so the workflow updates itself and one zip upload does everything: unpack, build, publish the update notice. Needs the one-time token setup in UPDATES-SETUP.md.

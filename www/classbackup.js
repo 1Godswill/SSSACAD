@@ -138,12 +138,12 @@ function renderClassBackup() {
   el.innerHTML = `
     <div class="card">
       <h2>Class Backup — ${esc(cls ? cls.name : "")}</h2>
-      <p style="font-size:12.5px;color:var(--muted);">Save a copy of this class only (pupils, subjects, scores and attendance). The class access code is not included. Keep the file somewhere safe, for example by emailing it to yourself.</p>
+      <p style="font-size:11.5px;color:var(--muted);">Save a copy of this class only (pupils, subjects, scores and attendance). The class access code is not included. Keep the file somewhere safe, for example by emailing it to yourself.</p>
       <div class="row"><button class="btn" id="cbDownload">⬇ Download Class Backup</button></div>
     </div>
     <div class="card">
       <h2>Restore Scores</h2>
-      <p style="font-size:12.5px;color:var(--muted);">Brings back <b>scores for one term</b> from a backup of this same class. Pupils, subjects and attendance are never changed, and pupils who were removed or promoted are not brought back.</p>
+      <p style="font-size:11.5px;color:var(--muted);">Brings back <b>scores for one term</b> from a backup of this same class. Pupils, subjects and attendance are never changed, and pupils who were removed or promoted are not brought back.</p>
       <label>Term to restore</label>
       <select id="cbTerm">${termOpts}</select>
       <label style="margin-top:8px;display:block;">How to restore</label>
@@ -157,7 +157,7 @@ function renderClassBackup() {
     </div>
     ${canUndo ? `<div class="card">
       <h2>Undo Last Restore</h2>
-      <p style="font-size:12.5px;color:var(--muted);">Last restore: ${esc(termLabel(undo.term))}, ${esc(cbWhen(undo.at))}. Undo puts back the scores it changed.</p>
+      <p style="font-size:11.5px;color:var(--muted);">Last restore: ${esc(termLabel(undo.term))}, ${esc(cbWhen(undo.at))}. Undo puts back the scores it changed.</p>
       <div class="row"><button class="btn secondary" id="cbUndo">↩ Undo Last Restore</button></div>
     </div>` : ""}`;
   el.querySelector("#cbDownload").addEventListener("click", () => cbDownload(classId));
@@ -191,12 +191,12 @@ function cbRefreshPreview(classId) {
   if (!cbState.backup) { box.innerHTML = ""; cbPlan = null; return; }
   const b = cbState.backup;
   const plan = cbPlan = cbPlanRestore(classId, b, cbState.term, cbState.mode);
-  const head = `<p style="font-size:12.5px;margin:12px 0 4px;"><b>${esc(cbState.fileName)}</b><br>Class: ${esc(b.className || "?")} · saved ${esc(cbWhen(Date.parse(b.exportedAt)))}</p>`;
-  if (!plan.ok) { box.innerHTML = head + `<p style="color:#c62828;font-size:13px;">${esc(plan.message)}</p>`; return; }
+  const head = `<p style="font-size:11.5px;margin:12px 0 4px;"><b>${esc(cbState.fileName)}</b><br>Class: ${esc(b.className || "?")} · saved ${esc(cbWhen(Date.parse(b.exportedAt)))}</p>`;
+  if (!plan.ok) { box.innerHTML = head + `<p style="color:#c62828;font-size:12px;">${esc(plan.message)}</p>`; return; }
   const n = plan.edits.length;
   const line = (label, v) => `<tr><td>${label}</td><td style="text-align:right;"><b>${v}</b></td></tr>`;
   box.innerHTML = head + `
-    <table class="an-t" style="width:100%;font-size:13px;">
+    <table class="an-t" style="width:100%;font-size:12px;">
       ${line("Empty boxes that will be filled", plan.added)}
       ${cbState.mode === "replace" ? line("Scores that will be replaced", plan.changed) : line("Different scores left as they are", plan.kept)}
       ${line("Already the same", plan.same)}

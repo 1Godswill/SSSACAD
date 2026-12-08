@@ -27,14 +27,14 @@ function renderConnectedDevicesCard() {
   return `
     <div class="card">
       <h2>Connected Devices</h2>
-      <p style="font-size:12.5px;color:var(--muted);">Every device that has synced through your Worker. Rename any of them — the name updates everywhere on next sync.</p>
+      <p style="font-size:11.5px;color:var(--muted);">Every device that has synced through your Worker. Rename any of them — the name updates everywhere on next sync.</p>
       ${rows.length ? rows.map((d) => {
         const online = isDeviceOnline(d.lastSeen);
         return `
         <div class="row" style="align-items:center;margin-bottom:8px;">
           <span style="width:9px;height:9px;border-radius:50%;flex:0 0 auto;background:${online ? "var(--success)" : "#c3c9d4"};" title="${online ? "Online" : "Offline"}"></span>
           <input type="text" class="device-name-input" data-device="${esc(d.id)}" value="${esc(d.name || "Device")}" style="flex:2;padding:6px;">
-          <span style="flex:1;font-size:12px;color:var(--muted);">${d.id === myId ? "This device" : (online ? "Online" : "Last seen " + timeAgo(d.lastSeen))}</span>
+          <span style="flex:1;font-size:11px;color:var(--muted);">${d.id === myId ? "This device" : (online ? "Online" : "Last seen " + timeAgo(d.lastSeen))}</span>
         </div>`;
       }).join("") : `<div class="empty">No devices have synced yet.</div>`}
     </div>
@@ -52,7 +52,7 @@ function deletedItemsCardHtml() {
   return `
     <div class="card">
       <h2>Deleted Items &amp; Undo</h2>
-      <p style="font-size:12.5px;color:var(--muted);">
+      <p style="font-size:11.5px;color:var(--muted);">
         Anything deleted (a pupil, class, subject or register week) is removed everywhere, but a copy is kept
         here for ${HISTORY_KEEP_DAYS} days so it can be put back. Restoring never overwrites what is on screen now.
         After ${HISTORY_KEEP_DAYS} days an item is gone for good.
@@ -62,8 +62,8 @@ function deletedItemsCardHtml() {
         ${entries.length ? entries.map((e) => `
           <div class="row" style="align-items:center;margin-bottom:8px;gap:8px;">
             <div style="flex:1;min-width:0;">
-              <div style="font-size:13px;"><b>${esc(HISTORY_KIND_LABEL[e.kind] || "Item")}</b> — ${esc(e.label)}</div>
-              <div style="font-size:11.5px;color:var(--muted);">Deleted ${esc(when(e.at))}${e.by ? " on " + esc(e.by) : ""}${e.restoredAt ? " · Restored " + esc(when(e.restoredAt)) : ""}</div>
+              <div style="font-size:12px;"><b>${esc(HISTORY_KIND_LABEL[e.kind] || "Item")}</b> — ${esc(e.label)}</div>
+              <div style="font-size:10.5px;color:var(--muted);">Deleted ${esc(when(e.at))}${e.by ? " on " + esc(e.by) : ""}${e.restoredAt ? " · Restored " + esc(when(e.restoredAt)) : ""}</div>
             </div>
             ${e.restoredAt ? "" : `<button class="btn small secondary restore-btn" data-entry="${esc(e.id)}">Restore</button>`}
           </div>`).join("") : `<div class="empty">Nothing has been deleted yet.</div>`}
@@ -91,11 +91,11 @@ function memoryCardHtml() {
       <div style="height:14px;background:#e6e9ef;border-radius:8px;overflow:hidden;">
         <div style="height:100%;width:${Math.max(2, u.pct)}%;background:${tone.c};"></div>
       </div>
-      <p style="font-size:13px;margin:8px 0 2px;"><b style="color:${tone.c};">${u.pct}% used — ${tone.t}</b></p>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 6px;">
+      <p style="font-size:12px;margin:8px 0 2px;"><b style="color:${tone.c};">${u.pct}% used — ${tone.t}</b></p>
+      <p style="font-size:11px;color:var(--muted);margin:0 0 6px;">
         About ${fmtChars(u.used)} of roughly ${fmtChars(u.limit)} (an estimate, kept on the safe side).
       </p>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">
+      <p style="font-size:11px;color:var(--muted);margin:0 0 8px;">
         Scores &amp; records ${fmtChars(p.data)} · change records ${fmtChars(p.changes)} ·
         deletion records ${fmtChars(p.deletions)} · spare copy ${fmtChars(p.spare)}
       </p>
@@ -125,7 +125,7 @@ function cleanupCardHtml() {
   return `
     <div class="card">
       <h2>Old Hidden Data</h2>
-      <p style="font-size:12.5px;color:var(--muted);">
+      <p style="font-size:11.5px;color:var(--muted);">
         Versions before 3.6.0 only hid a deleted pupil, class or subject — everything it carried
         (a deleted class's own pupils included) stayed stored and kept syncing. This is a one-time
         sweep to remove exactly that leftover data. It's safe to run any time, including more than
@@ -147,11 +147,11 @@ function openClassPicker() {
     overlay.innerHTML = `
       <div class="modal-box" style="max-width:360px;">
         <h2 style="margin:0 0 4px;">Add Class</h2>
-        <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">Tap a class to add it. Classes already added are ticked.</p>
+        <p style="font-size:11.5px;color:var(--muted);margin:0 0 12px;">Tap a class to add it. Classes already added are ticked.</p>
         <div class="gate-class-list">
           ${CLASS_CATALOG.map((c) => `
             <button type="button" class="gate-class-btn" data-cid="${c.id}" ${have.has(c.id) ? "disabled" : ""} style="${have.has(c.id) ? "opacity:.45;box-shadow:none;" : ""}">
-              ${esc(c.label)}${have.has(c.id) ? ' <span style="font-size:11px;">✓</span>' : ""}
+              ${esc(c.label)}${have.has(c.id) ? ' <span style="font-size:10px;">✓</span>' : ""}
             </button>`).join("")}
         </div>
         <button type="button" class="btn" id="classPickerDone">Done</button>
@@ -187,7 +187,7 @@ function standardizeCardHtml() {
   return `
     <div class="card">
       <h2>Standardize Classes</h2>
-      <p style="font-size:12.5px;color:var(--muted);">
+      <p style="font-size:11.5px;color:var(--muted);">
         Fixes duplicated or old-style classes. Classes whose name matches the fixed class list
         (e.g. PRY 1) are merged into that class — pupils, subjects, scores and attendance are moved
         across, and the extra copies are removed. A backup downloads first. Run it on <b>one</b>
@@ -330,7 +330,7 @@ function renderStudentSearchResults(box, query) {
   const matches = searchStudentsByName(q);
   if (!matches.length) { box.innerHTML = `<div class="empty">No pupil found matching "${esc(q)}"</div>`; return; }
   box.innerHTML = matches.slice(0, 25).map((s) => studentProfileCardHtml(studentFullProfile(s))).join("") +
-    (matches.length > 25 ? `<p style="font-size:11.5px;color:var(--muted);">+ ${matches.length - 25} more — keep typing to narrow it down.</p>` : "");
+    (matches.length > 25 ? `<p style="font-size:10.5px;color:var(--muted);">+ ${matches.length - 25} more — keep typing to narrow it down.</p>` : "");
   box.querySelectorAll("[data-open-class]").forEach((btn) => {
     btn.addEventListener("click", () => {
       setCurrentClassId(btn.dataset.openClass);
@@ -363,19 +363,19 @@ function studentProfileCardHtml(p) {
           <td>${t.opens ? round2(t.attendancePct) + "%" : "–"}</td>
         </tr>` : "").join("")}</tbody>
       </table></div>`
-    : `<p style="font-size:12.5px;color:var(--muted);">No scores entered yet.</p>`;
+    : `<p style="font-size:11.5px;color:var(--muted);">No scores entered yet.</p>`;
   const latestComment = termsWithData.length ? termsWithData[termsWithData.length - 1].comment : "";
   return `
     <div class="card" style="margin-bottom:10px;border:1px solid var(--line,#e2e2e2);">
       <div class="row" style="align-items:center;">
         <h3 style="margin:0;flex:1;">${esc(s.name)}${s.gender ? " (" + esc(s.gender) + ")" : ""}</h3>
-        <span style="font-size:12px;font-weight:700;color:var(--brand);flex:0 0 auto;">${esc(cls ? cls.name : "No class")}</span>
+        <span style="font-size:11px;font-weight:700;color:var(--brand);flex:0 0 auto;">${esc(cls ? cls.name : "No class")}</span>
       </div>
-      <p style="font-size:11.5px;color:var(--muted);margin:2px 0 8px;">
+      <p style="font-size:10.5px;color:var(--muted);margin:2px 0 8px;">
         Subjects: ${p.subjects.length ? esc(p.subjects.join(", ")) : "none set"}
       </p>
       ${termsHtml}
-      ${latestComment ? `<p style="font-size:12.5px;margin-top:8px;"><b>Latest comment:</b> ${esc(latestComment)}</p>` : ""}
+      ${latestComment ? `<p style="font-size:11.5px;margin-top:8px;"><b>Latest comment:</b> ${esc(latestComment)}</p>` : ""}
       ${cls ? `<button class="btn small secondary" data-open-class="${esc(cls.id)}" style="margin-top:8px;">Open ${esc(cls.name)}'s Students tab</button>` : ""}
     </div>`;
 }
@@ -489,7 +489,7 @@ function renderAdminTab() {
     el.innerHTML = `
       <div class="card">
         <h2>🔐 Admin Access</h2>
-        <p style="font-size:12.5px;color:var(--muted);">Enter the admin PIN to manage class access codes, announcements, sync, export and backup.</p>
+        <p style="font-size:11.5px;color:var(--muted);">Enter the admin PIN to manage class access codes, announcements, sync, export and backup.</p>
         <div class="row">
           <input type="password" id="adminPinInput" placeholder="PIN" inputmode="text" autocomplete="off" style="padding:8px;">
           <button class="btn" id="adminPinBtn">Unlock</button>
@@ -512,7 +512,7 @@ function renderAdminTab() {
   el.innerHTML = `
     <div class="card">
       <h2>🔎 Find a Student</h2>
-      <p style="font-size:12.5px;color:var(--muted);margin-top:-2px;">
+      <p style="font-size:11.5px;color:var(--muted);margin-top:-2px;">
         Search by name across every class — no need to know which class they're in.
       </p>
       <input type="text" id="studentSearchInput" placeholder="Start typing a pupil's name…" autocomplete="off" style="width:100%;padding:8px;">
@@ -524,7 +524,7 @@ function renderAdminTab() {
         <h2 style="margin:0;flex:1;">Classes &amp; Access Codes</h2>
         <button class="btn small secondary" id="addClassBtn" style="flex:0 0 auto;">+ Class</button>
       </div>
-      <p style="font-size:12.5px;color:var(--muted);margin-top:8px;">Set a unique code per class. A teacher picks their class on the login screen and must enter its code once (per app session) before they can open that class's Students, Register, Score Entry, Class Report, Report Card or Broadsheet. Leave blank for no code.</p>
+      <p style="font-size:11.5px;color:var(--muted);margin-top:8px;">Set a unique code per class. A teacher picks their class on the login screen and must enter its code once (per app session) before they can open that class's Students, Register, Score Entry, Class Report, Report Card or Broadsheet. Leave blank for no code.</p>
       ${classes.length ? classes.map((c) => `
         <div class="row" style="align-items:center;margin-bottom:8px;">
           <div style="flex:1;">${esc(c.name)}</div>
@@ -533,12 +533,12 @@ function renderAdminTab() {
     </div>
     <div class="card">
       <h2>School Announcement</h2>
-      <p style="font-size:12.5px;color:var(--muted);">Scrolls across the top of the class-select (login) screen, for every teacher, on every class. Leave blank to show nothing.</p>
+      <p style="font-size:11.5px;color:var(--muted);">Scrolls across the top of the class-select (login) screen, for every teacher, on every class. Leave blank to show nothing.</p>
       <textarea id="gateAnnInput" rows="2" placeholder="e.g. Teachers: please select your class and key in your password" style="width:100%;padding:6px;font:inherit;">${esc(loadGateAnnouncement())}</textarea>
     </div>
     <div class="card">
       <h2>Class Announcements</h2>
-      <p style="font-size:12.5px;color:var(--muted);">A note only that class's teacher sees, at the top of their Students tab. Leave blank to show nothing.</p>
+      <p style="font-size:11.5px;color:var(--muted);">A note only that class's teacher sees, at the top of their Students tab. Leave blank to show nothing.</p>
       ${classes.length ? classes.map((c) => {
         const ann = getAnnouncementFor(c.id);
         return `
@@ -552,7 +552,7 @@ function renderAdminTab() {
     ${typeof reminderCardHtml === "function" ? reminderCardHtml() : ""}
     <div class="card">
       <h2>🖨 Print Pupil Bio Data</h2>
-      <p style="font-size:12.5px;color:var(--muted);">Names and gender, class by class, on A4 sheets with the school heading. Print one class, or every class in one go.</p>
+      <p style="font-size:11.5px;color:var(--muted);">Names and gender, class by class, on A4 sheets with the school heading. Print one class, or every class in one go.</p>
       <label>Class</label>
       <select id="bioClassSelect">${classes.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select>
       <div class="row">
@@ -563,8 +563,8 @@ function renderAdminTab() {
     <div class="card">
       <h2>Admin PIN</h2>
       ${getAdminPin() === DEFAULT_ADMIN_PIN
-        ? `<p style="font-size:12.5px;color:#9a6c10;background:var(--warning-bg);border-left:4px solid var(--warning);padding:8px 10px;border-radius:8px;"><b>This is still the default PIN (${DEFAULT_ADMIN_PIN}).</b> Anyone who has seen the app's code knows it — set your own below.</p>`
-        : `<p style="font-size:12.5px;color:var(--muted);">A custom PIN is set on this device.</p>`}
+        ? `<p style="font-size:11.5px;color:#9a6c10;background:var(--warning-bg);border-left:4px solid var(--warning);padding:8px 10px;border-radius:8px;"><b>This is still the default PIN (${DEFAULT_ADMIN_PIN}).</b> Anyone who has seen the app's code knows it — set your own below.</p>`
+        : `<p style="font-size:11.5px;color:var(--muted);">A custom PIN is set on this device.</p>`}
       <div class="row">
         <input type="password" id="newAdminPin" placeholder="New PIN" inputmode="text" maxlength="32" autocomplete="off" style="padding:6px;">
         <button class="btn small secondary" id="saveAdminPinBtn">Save PIN</button>
@@ -572,7 +572,7 @@ function renderAdminTab() {
     </div>
     <div class="card">
       <h2>Export — All Classes: Preview, Excel & PDF</h2>
-      <p style="font-size:12.5px;color:var(--muted);">Covers every class. Preview the data before downloading it as a spreadsheet, or as a printable PDF (choose "Save as PDF" in the print window). Teachers can export only their own class, from the Class Report, Report Card and Broadsheet tabs.</p>
+      <p style="font-size:11.5px;color:var(--muted);">Covers every class. Preview the data before downloading it as a spreadsheet, or as a printable PDF (choose "Save as PDF" in the print window). Teachers can export only their own class, from the Class Report, Report Card and Broadsheet tabs.</p>
       <div class="row">
         <button class="btn secondary" id="adminPreviewBtn">👁 Preview</button>
         <button class="btn" id="adminExcelBtn">⬇ Excel</button>
@@ -588,7 +588,7 @@ function renderAdminTab() {
     ${cfg.url ? renderConnectedDevicesCard() : ""}
     <div class="card">
       <h2>Sync Across Devices</h2>
-      <p style="font-size:12.5px;color:var(--muted);">
+      <p style="font-size:11.5px;color:var(--muted);">
         Connects this device to your own Cloudflare Worker (see CLOUDFLARE-SETUP.md), so scores entered
         here and on another device merge automatically whenever both are online — down to the individual
         field, so two devices can edit different students, or different fields of the same student,
@@ -596,18 +596,26 @@ function renderAdminTab() {
       </p>
       <label>Sync URL</label>
       <input id="syncUrlInput" class="no-caps" type="text" placeholder="https://your-worker.your-subdomain.workers.dev" value="${esc(cfg.url)}">
-      <p style="font-size:11.5px;color:var(--muted);">No PIN needed for the Worker itself — just keep this URL private, like a password.</p>
+      <p style="font-size:10.5px;color:var(--muted);">No PIN needed for the Worker itself — just keep this URL private, like a password.</p>
       <div class="row" style="margin-top:8px;">
         <button class="btn" id="saveSyncBtn">Save & Connect</button>
         <button class="btn secondary" id="syncNowBtn">Sync Now</button>
       </div>
       <div id="syncStatusText" class="sync-status-pill"></div>
     </div>
-    <div class="card">
-      <h2>App Version</h2>
-      <div style="font-size:13px;">St Stephen's Report Card System — <b>feg-tech ${APP_VERSION}</b></div>
-      ${typeof UpdateCheck !== "undefined" && UPDATE_INFO_URL ? `<button class="btn secondary" id="checkUpdateBtn" style="margin-top:10px;">🔄 Check for updates</button>
-      <div id="checkUpdateText" style="font-size:12.5px;color:var(--muted);margin-top:6px;"></div>` : ""}
+    <div class="about-card">
+      <!-- the Admin home sorts its cards into tiles by their <h2>, so this one keeps a (screen-reader-only) title -->
+      <h2 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">App Version</h2>
+      <div class="about-top">
+        <div class="about-logo"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 8L4 18l20 10 20-10L24 8z"/><path d="M12 24v10c0 3 6 6 12 6s12-3 12-6V24"/><path d="M44 18v12"/></svg></div>
+        <div class="about-name"><b>ST. STEPHEN'S</b><span>SCHOOL OTUOKE</span></div>
+        ${typeof SyncBadge !== "undefined" ? SyncBadge.html("full") : ""}
+      </div>
+      <div class="about-line"></div>
+      <div class="about-bottom"><span>REPORT CARD SYSTEM</span><b class="no-caps">v${APP_VERSION}</b></div>
+      <div class="about-last no-caps" data-sync-last>${typeof SyncBadge !== "undefined" ? esc(SyncBadge.lastLine()) : ""}</div>
+      ${typeof UpdateCheck !== "undefined" && UPDATE_INFO_URL ? `<button class="about-btn" id="checkUpdateBtn">🔄 Check for updates</button>
+      <div id="checkUpdateText" style="font-size:11.5px;color:#9fb1b8;margin-top:6px;"></div>` : ""}
     </div>
   `;
 

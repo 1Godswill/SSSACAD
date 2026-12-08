@@ -332,7 +332,7 @@ function renderGateCodeStep(el, classId) {
     <div class="gate-card">
       <img src="icons/logo.png" alt="" class="gate-logo">
       <h1 class="gate-title">${esc(cls ? cls.name : "This class")}</h1>
-      <div id="gateFace" style="font-size:34px;line-height:1;height:40px;margin:2px 0 -2px;">&nbsp;</div>
+      <div id="gateFace" style="font-size:33px;line-height:1;height:40px;margin:2px 0 -2px;">&nbsp;</div>
       <p class="gate-sub">Enter the access code</p>
       <div class="gate-pin-row" id="gatePinRow">
         ${Array.from({ length: codeLen }).map((_, i) =>

@@ -41,7 +41,7 @@ function promoteCardHtml() {
   return `
     <div class="card">
       <h2>Promote Pupils</h2>
-      <p style="font-size:12.5px;color:var(--muted);">
+      <p style="font-size:11.5px;color:var(--muted);">
         <b>End of session:</b> move pupils up to the next class (tick who repeats or leaves), with their
         bio data. Scores and registers are cleared for the new session, so export the report cards first.
         A backup downloads automatically. Run it on <b>one</b> device after every device has synced.<br>
@@ -76,10 +76,10 @@ function openPromotionModal() {
       <div style="margin:10px 0;padding:8px;border:1px solid var(--border,#d8dde6);border-radius:10px;">
         <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;">
           <b>${esc(promoClassLabel(c.id))} <span style="font-weight:400;color:var(--muted);">(${pupils.length})</span></b>
-          <span style="font-size:12px;">→ <select class="pm-dest" data-cls="${esc(c.id)}">${promoDestOptions(promoNextClassId(c.id))}</select></span>
+          <span style="font-size:11px;">→ <select class="pm-dest" data-cls="${esc(c.id)}">${promoDestOptions(promoNextClassId(c.id))}</select></span>
         </div>
         ${pupils.map((s) => `
-          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;font-size:13px;">
+          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;font-size:12px;">
             <span>${esc(s.name || "(unnamed)")}</span>
             <select class="pm-act" data-cls="${esc(c.id)}" data-stu="${esc(s.id)}" style="max-width:130px;">
               <option value="promote" ${s.leaveWeek == null || s.leaveWeek === "" ? "selected" : ""}>Promote</option>
@@ -92,11 +92,11 @@ function openPromotionModal() {
   overlay.innerHTML = `
     <div class="modal-box" style="max-width:440px;max-height:90vh;overflow:auto;">
       <h2 style="margin:0 0 4px;">Promote Pupils</h2>
-      <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">Everyone defaults to <b>Promote</b>. Change anyone who repeats or has left.</p>
+      <p style="font-size:11.5px;color:var(--muted);margin:0 0 8px;">Everyone defaults to <b>Promote</b>. Change anyone who repeats or has left.</p>
       <label>New session (e.g. 2026/2027)</label>
       <input type="text" id="pmSession" value="${esc(defaultSession)}" placeholder="2026/2027">
       ${blocks}
-      <div id="pmSummary" style="font-size:12.5px;margin:8px 0;"></div>
+      <div id="pmSummary" style="font-size:11.5px;margin:8px 0;"></div>
       <div class="row">
         <button type="button" class="btn secondary" id="pmCancel">Cancel</button>
         <button type="button" class="btn" id="pmGo">Promote now</button>
@@ -200,7 +200,7 @@ function openMidYearModal() {
   overlay.innerHTML = `
     <div class="modal-box" style="max-width:380px;">
       <h2 style="margin:0 0 4px;">Move pupil mid-year</h2>
-      <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px;">
+      <p style="font-size:11.5px;color:var(--muted);margin:0 0 8px;">
         Earlier terms stay in the old class as issued. From the chosen term the pupil is on the new class's roll,
         and their Annual there is averaged over the terms they attend.
       </p>

@@ -58,13 +58,13 @@
     bar.id = "appUpdateBar";
     bar.className = "no-print";
     bar.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:99998;background:#1e6b3c;color:#fff;padding:12px 14px;" +
-      "border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:14px;";
+      "border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:13px;";
     bar.innerHTML = '<div style="font-weight:700;">🔔 New version ' + esc(info.version) + ' is available</div>' +
-      (info.notes ? '<div style="font-size:12.5px;opacity:.92;margin-top:4px;max-height:90px;overflow:auto;white-space:pre-line;">' + esc(info.notes) + '</div>' : "") +
+      (info.notes ? '<div style="font-size:11.5px;opacity:.92;margin-top:4px;max-height:90px;overflow:auto;white-space:pre-line;">' + esc(info.notes) + '</div>' : "") +
       '<div style="margin-top:10px;display:flex;gap:8px;">' +
       '<button id="appUpdateGo" style="flex:1;background:#fff;color:#1e6b3c;border:0;border-radius:8px;padding:9px 12px;font-weight:700;">⬇ Download update</button>' +
       '<button id="appUpdateLater" style="background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:8px;padding:9px 12px;">Later</button></div>' +
-      '<div style="font-size:11.5px;opacity:.85;margin-top:8px;">Tip: make a backup first (Admin). After the download, tap the file to install it over this app. Your data stays.</div>';
+      '<div style="font-size:10.5px;opacity:.85;margin-top:8px;">Tip: make a backup first (Admin). After the download, tap the file to install it over this app. Your data stays.</div>';
     document.body.appendChild(bar);
     document.getElementById("appUpdateGo").addEventListener("click", () => openDownload(info.apk));
     document.getElementById("appUpdateLater").addEventListener("click", () => { snoozedFor = info.version; bar.remove(); });

@@ -113,17 +113,17 @@
     overlay.innerHTML = `
       <style>
         @keyframes rrShake{0%,100%{transform:rotate(0)}10%,30%,50%,70%,90%{transform:rotate(-14deg)}20%,40%,60%,80%{transform:rotate(14deg)}}
-        #registerReminder .rr-bell{font-size:64px;display:inline-block;animation:rrShake 1.2s ease-in-out infinite;transform-origin:50% 10%;}
+        #registerReminder .rr-bell{font-size:63px;display:inline-block;animation:rrShake 1.2s ease-in-out infinite;transform-origin:50% 10%;}
         #registerReminder *{text-transform:none !important;}
       </style>
       <div style="background:#fff;border-radius:20px;padding:26px 22px;max-width:360px;width:100%;max-height:90vh;overflow:auto;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);">
         <div class="rr-bell">${o.icon || "🔔"}</div>
         <img src="icons/logo.png" alt="" style="width:54px;height:54px;display:block;margin:6px auto 0;">
-        <h2 style="margin:10px 0 6px;font-size:21px;color:#142544;">${escHtml(o.title)}</h2>
-        ${o.sub ? `<p style="margin:0 0 10px;font-size:13px;color:#6b7688;">${escHtml(o.sub)}</p>` : ""}
-        ${o.body ? `<div style="margin:0 0 16px;font-size:15px;color:#16233d;white-space:pre-wrap;text-align:left;background:#fdf1dd;border-left:4px solid #f2a93b;border-radius:8px;padding:10px 12px;">${escHtml(o.body)}</div>` : ""}
-        <button id="rrDone" style="width:100%;background:#2f6feb;color:#fff;border:none;padding:13px;border-radius:12px;font-size:15px;font-weight:700;">${escHtml(o.done || "OK")}</button>
-        ${o.again ? `<button id="rrRing" style="width:100%;background:#fff;color:#2f6feb;border:1px solid #2f6feb;padding:11px;border-radius:12px;font-size:13px;font-weight:600;margin-top:8px;">🔔 Ring again</button>` : ""}
+        <h2 style="margin:10px 0 6px;font-size:20px;color:#142544;">${escHtml(o.title)}</h2>
+        ${o.sub ? `<p style="margin:0 0 10px;font-size:12px;color:#6b7688;">${escHtml(o.sub)}</p>` : ""}
+        ${o.body ? `<div style="margin:0 0 16px;font-size:14px;color:#16233d;white-space:pre-wrap;text-align:left;background:#fdf1dd;border-left:4px solid #f2a93b;border-radius:8px;padding:10px 12px;">${escHtml(o.body)}</div>` : ""}
+        <button id="rrDone" style="width:100%;background:#2f6feb;color:#fff;border:none;padding:13px;border-radius:12px;font-size:14px;font-weight:700;">${escHtml(o.done || "OK")}</button>
+        ${o.again ? `<button id="rrRing" style="width:100%;background:#fff;color:#2f6feb;border:1px solid #2f6feb;padding:11px;border-radius:12px;font-size:12px;font-weight:600;margin-top:8px;">🔔 Ring again</button>` : ""}
       </div>`;
     document.body.appendChild(overlay);
     document.getElementById("rrDone").addEventListener("click", closePopup);
@@ -190,10 +190,10 @@
     return `
     <div class="card">
       <h2>🔔 Friday Register Reminder</h2>
-      <p style="font-size:12.5px;color:var(--muted);">Every Friday at 12pm, 1pm and 2pm the app rings a bell and says "${MESSAGE}" on every phone that has it open. Use the button to hear it now.</p>
+      <p style="font-size:11.5px;color:var(--muted);">Every Friday at 12pm, 1pm and 2pm the app rings a bell and says "${MESSAGE}" on every phone that has it open. Use the button to hear it now.</p>
       <button class="btn secondary" id="testReminderBtn">🔔 Test the bell now</button>
       ${perm === "default" ? `<button class="btn secondary" id="allowNotifyBtn">📲 Also show phone notifications</button>` : ""}
-      ${perm === "denied" ? `<p style="font-size:12px;color:var(--muted);margin-top:8px;">Phone notifications are blocked for this app in the phone's settings.</p>` : ""}
+      ${perm === "denied" ? `<p style="font-size:11px;color:var(--muted);margin-top:8px;">Phone notifications are blocked for this app in the phone's settings.</p>` : ""}
     </div>${window.NativeAlerts ? window.NativeAlerts.cardHtml() : ""}`;
   };
   window.wireReminderCard = function (root) {
@@ -303,7 +303,7 @@
     return `
     <div class="card">
       <h2>📣 Ring All Devices</h2>
-      <p style="font-size:12.5px;color:var(--muted);">Rings every phone that is open and online for 3 seconds, with the message below on screen. Phones pick it up within about 20 seconds. Use it as a quick reminder.</p>
+      <p style="font-size:11.5px;color:var(--muted);">Rings every phone that is open and online for 3 seconds, with the message below on screen. Phones pick it up within about 20 seconds. Use it as a quick reminder.</p>
       <label>Message (optional)</label>
       <input type="text" id="buzzTextInput" placeholder="e.g. Please come to the staff room" maxlength="120">
       <button class="btn" id="buzzAllBtn">📣 Buzz all devices (3 sec)</button>

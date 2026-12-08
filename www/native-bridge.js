@@ -88,8 +88,8 @@
     return `
     <div class="card">
       <h2>📲 Alerts when the app is closed</h2>
-      <p style="font-size:12.5px;color:var(--muted);">Announcements and the Admin buzz ring this phone even when the app is closed, as long as the phone is online and Sync is set up. To keep it reliable, allow notifications and set the app to <b>Unrestricted</b> battery use.</p>
-      <p id="nativeAlertStatus" style="font-size:12.5px;margin:6px 0;">Checking…</p>
+      <p style="font-size:11.5px;color:var(--muted);">Announcements and the Admin buzz ring this phone even when the app is closed, as long as the phone is online and Sync is set up. To keep it reliable, allow notifications and set the app to <b>Unrestricted</b> battery use.</p>
+      <p id="nativeAlertStatus" style="font-size:11.5px;margin:6px 0;">Checking…</p>
       <button class="btn secondary" id="nativeBatteryBtn">🔋 Allow background alerts (battery)</button>
       <button class="btn secondary" id="nativeNotifBtn">🔔 Notification settings</button>
     </div>`;

@@ -192,7 +192,7 @@ const StorageGuard = {
       el = document.createElement("div");
       el.id = "storageBanner";
       el.className = "no-print";
-      el.style.cssText = "position:sticky;top:0;z-index:9998;background:#c62828;color:#fff;padding:8px 10px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap;";
+      el.style.cssText = "position:sticky;top:0;z-index:9998;background:#c62828;color:#fff;padding:8px 10px;font-size:12px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap;";
       document.body.insertBefore(el, document.body.firstChild);
     }
     el.style.display = "flex";
