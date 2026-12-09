@@ -258,7 +258,7 @@ function pruneOldDeletionRecords() {
 function isSafeId(id) { return typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id); }
 
 // Every section that Backup/Restore AND sync read and write as one unit.
-const SYNCED_KEYS = ["classes", "classSubjects", "students", "scores", "attendance", "announcements", "gateAnnouncement", "adminPin", "subjectTomb", "history"];
+const SYNCED_KEYS = ["classes", "classSubjects", "students", "scores", "attendance", "announcements", "gateAnnouncement", "adminPin", "subjectTomb", "history", "branding"];
 
 // Presence data: travels over the same sync channel as SYNCED_KEYS (so
 // other devices can see it) but is deliberately kept OUT of Backup/Restore
@@ -471,7 +471,7 @@ function _commitSectionWrites(section, prevData, newData, opts) {
 const BACKUP_LOADERS = {
   classes: loadClasses, classSubjects: loadClassSubjects, students: loadStudents,
   scores: loadScores, attendance: loadAttendance, announcements: loadAnnouncements, gateAnnouncement: loadGateAnnouncement,
-  adminPin: getAdminPin, subjectTomb: loadSubjectTomb,
+  adminPin: getAdminPin, subjectTomb: loadSubjectTomb, branding: loadBranding,
 };
 // Mirrors BACKUP_LOADERS: the real saveX() for each section, so restoring
 // goes through the normal commit path (see restoreBackup below) instead
@@ -479,7 +479,7 @@ const BACKUP_LOADERS = {
 const BACKUP_SAVERS = {
   classes: saveClasses, classSubjects: saveClassSubjects, students: saveStudents,
   scores: saveScores, attendance: saveAttendance, announcements: saveAnnouncements, gateAnnouncement: saveGateAnnouncement,
-  adminPin: setAdminPin, subjectTomb: saveSubjectTomb,
+  adminPin: setAdminPin, subjectTomb: saveSubjectTomb, branding: saveBranding,
 };
 // The admin PIN and the deleted-items history never go into a backup file.
 const BACKUP_EXCLUDED = { adminPin: true, history: true };
@@ -588,8 +588,8 @@ function startLiveClock() {
   if (!el) return;
   const tick = () => {
     const now = new Date();
-    el.textContent = now.toLocaleDateString(undefined, { weekday: "short", day: "2-digit", month: "short", year: "numeric" }) +
-      "  ·  " + now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    el.textContent = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "2-digit", year: "numeric" }) +
+      "  ·  " + now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   };
   tick();
   setInterval(tick, 1000);
@@ -659,6 +659,29 @@ function saveGateAnnouncement(text) {
   DB.set("gateAnnouncement", next);
   commitSection("gateAnnouncement", prev, next);
 }
+/* ---------- School branding (logo, name, school levels) ----------
+   Set in Admin > School Branding, shown in the header and on the class-select screen, and synced
+   like every other setting. Anything arriving from another device is checked before it is used. */
+const DEFAULT_BRANDING = { name: "ST. STEPHEN'S SCHOOL OTUOKE", levels: ["Creche", "Nursery", "Primary", "Secondary"], logo: "" };
+function cleanBranding(v) {
+  const out = { name: DEFAULT_BRANDING.name, levels: DEFAULT_BRANDING.levels.slice(), logo: "" };
+  if (!isPlainObject(v)) return out;
+  if (typeof v.name === "string" && v.name.trim()) out.name = v.name.trim().slice(0, 80).toUpperCase();
+  if (Array.isArray(v.levels)) {
+    out.levels = v.levels.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().slice(0, 24)).slice(0, 6);
+  }
+  if (typeof v.logo === "string" && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v.logo) && v.logo.length < 400000) out.logo = v.logo;
+  return out;
+}
+function loadBranding() { return cleanBranding(DB.get("branding", null)); }
+function saveBranding(b) {
+  const prev = DB.get("branding", {});
+  const next = cleanBranding(b);
+  DB.set("branding", next);
+  commitSection("branding", isPlainObject(prev) ? prev : {}, next);
+}
+function brandLogoSrc() { return loadBranding().logo || "icons/logo.png"; }
+function brandName() { return loadBranding().name; }
 function saveAnnouncements(a) { const prev = loadAnnouncements(); DB.set("announcements", a); commitSection("announcements", prev, a); }
 function getAnnouncementFor(classId) {
   const all = loadAnnouncements();

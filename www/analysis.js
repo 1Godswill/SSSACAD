@@ -54,6 +54,73 @@ function anInjectStyle() {
     .an-rec.high{--c:#c0392b;--bg2:#fdecea;} .an-rec.med{--c:#d9822b;--bg2:#fff4e5;} .an-rec.info{--c:#2f6feb;--bg2:#e9f1fd;}
     .an-link{background:none;border:none;color:var(--brand);font-weight:800;padding:0;text-align:left;text-transform:inherit;font-size:inherit;}
     .an-lbl{display:flex;justify-content:space-between;font-size:11.5px;margin:8px 0 3px;font-weight:700;}
+    .an-h{display:flex;align-items:center;gap:8px;}
+    .an-ico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--brand-light);font-size:14px;line-height:1;}
+    @keyframes anUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+    @keyframes anRing{from{stroke-dashoffset:var(--full);}to{stroke-dashoffset:var(--to);}}
+    @keyframes anGrow{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+    @keyframes anRise{from{transform:scaleY(0);}to{transform:scaleY(1);}}
+    .an-in{animation:anUp .5s ease-out both;}
+    .an-fill,.an-vs-bar i,.an-stack i{transform-origin:left center;animation:anGrow .8s ease-out both;}
+    .an-hero{background:linear-gradient(135deg,#142544 0%,#1c3766 55%,#2f6feb 130%);color:#fff;border-radius:18px;padding:16px 12px 14px;margin-bottom:10px;box-shadow:0 6px 18px rgba(20,37,68,.25);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .an-hero-t{font-size:16px;font-weight:800;letter-spacing:.2px;}
+    .an-hero-s{font-size:11px;opacity:.8;margin:2px 0 12px;}
+    .an-gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+    .an-gauge{position:relative;text-align:center;}
+    .an-gauge svg{width:100%;max-width:92px;height:auto;display:block;margin:0 auto;}
+    .an-gauge .gt{fill:none;stroke:rgba(255,255,255,.18);stroke-width:8;}
+    .an-gauge .gp{fill:none;stroke-width:8;stroke-linecap:round;transform:rotate(-90deg);transform-origin:46px 46px;animation:anRing 1.1s ease-out both;}
+    .an-gauge .gv{position:absolute;left:0;right:0;top:0;height:min(92px,31vw);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;}
+    .an-gauge .gl{font-size:10px;opacity:.85;margin-top:4px;}
+    .an-hero-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+    .an-hero-chips span{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:700;}
+    .an-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;}
+    .an-chip{border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;color:#fff;background:#6b7688;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .an-chip.high{background:#c0392b;} .an-chip.med{background:#d9822b;} .an-chip.info{background:#2f6feb;}
+    .an-rec .ri{margin-right:5px;font-size:12px;}
+    .an-rec b{font-size:11px;}
+    .an-cl{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;padding:9px 0;border-bottom:1px dashed var(--border);}
+    .an-cl .cl-rk{font-size:19px;text-align:center;font-weight:800;color:var(--muted);padding-top:1px;}
+    .an-cl .cl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;font-size:13px;font-weight:800;}
+    .an-cl .cl-sub{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;font-size:10px;color:var(--muted);align-items:center;}
+    .an-cl .pill{border-radius:999px;padding:2px 8px;background:var(--brand-light);font-weight:800;color:var(--navy);}
+    .an-det summary{cursor:pointer;font-size:12px;font-weight:800;color:var(--brand);padding:10px 0 4px;}
+    .an-vs-h{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;margin-bottom:8px;}
+    .an-vs-h b{font-size:19px;}
+    .an-vs-badge{color:#fff;border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .an-vs-bar{display:flex;height:18px;border-radius:10px;overflow:hidden;background:#e9eef7;}
+    .an-vs-bar i{display:block;height:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .an-vs-sub{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:5px;}
+    .an-donutwrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px;}
+    .an-donut{width:128px;height:128px;flex:0 0 auto;}
+    .an-donut circle{animation:anUp .6s ease-out both;}
+    .an-donut .dn{font-size:19px;font-weight:800;fill:var(--navy);} .an-donut .dl{font-size:8px;fill:var(--muted);}
+    .an-dleg{flex:1 1 110px;display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:11px;}
+    .an-dleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .an-dleg span{color:var(--muted);font-size:10px;}
+    .an-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:8px 0 0;}
+    .an-podium .pd{flex:1 1 0;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;}
+    .an-podium .pd-av{width:42px;height:42px;border-radius:50%;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.2);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .an-podium .pd-nm{font-size:11px;font-weight:800;margin-top:5px;overflow-wrap:anywhere;line-height:1.2;}
+    .an-podium .pd-cl{font-size:9.5px;color:var(--muted);}
+    .an-podium .pd-v{font-size:14px;font-weight:800;color:var(--navy);margin:3px 0 4px;}
+    .an-podium .pd-bl{width:100%;border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:22px;transform-origin:bottom;animation:anRise .8s ease-out both;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .an-rank.sp{grid-template-columns:28px minmax(0,1fr) 74px;}
+    .an-rank .sub{font-size:10px;color:var(--muted);}
+    .an-sev{display:block;margin-top:3px;border-radius:999px;padding:1px 6px;font-size:9px;font-weight:800;color:#fff;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .an-heat td.h{font-weight:700;color:#16233d;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .an-hl{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);margin:6px 0 2px;}
+    .an-hl i{flex:1;height:8px;border-radius:5px;background:linear-gradient(90deg,hsl(0,70%,82%),hsl(60,70%,82%),hsl(120,70%,82%));}
+    .an-finds{display:grid;gap:7px;}
+    .an-find{display:flex;gap:9px;align-items:flex-start;background:var(--brand-light);border-radius:12px;padding:9px 10px;font-size:12px;line-height:1.45;}
+    .an-find p{margin:0;} .an-find .fi{font-size:15px;line-height:1.2;}
+    .an-chart{width:100%;height:auto;display:block;}
+    .an-chart text{fill:var(--muted);font-size:9px;}
+    .an-chart .line{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:600;stroke-dashoffset:600;animation:anDraw 1.2s ease-out .2s forwards;}
+    @keyframes anDraw{to{stroke-dashoffset:0;}}
+    .an-trend-leg{display:flex;gap:12px;justify-content:center;font-size:10.5px;margin:4px 0 8px;}
+    @media (prefers-reduced-motion:reduce){.an-in,.an-fill,.an-vs-bar i,.an-stack i,.an-gauge .gp,.an-donut circle,.an-podium .pd-bl{animation:none !important;} .an-chart .line{animation:none !important;stroke-dashoffset:0;}}
+    @media print{.an-in,.an-fill,.an-gauge .gp,.an-chart .line{animation:none !important;} .an-chart .line{stroke-dashoffset:0;}}
   `;
   document.head.appendChild(st);
 }
@@ -67,6 +134,84 @@ function anBar(pct, color) {
 }
 function anSign(n) { const v = anR1(n); return (v > 0 ? "+" : "") + v.toFixed(1); }
 function anClassName(classId) { const c = loadClasses().find((x) => x.id === classId); return c ? c.name : ""; }
+
+/* ---------- visual helpers (v3.24.0): gauges, donut, podium, heatmap, trend chart ---------- */
+function anBand(avg) { return avg >= 70 ? "#1fa971" : (avg >= 60 ? "#6bcf8e" : (avg >= AN_PASS ? "#f2a33a" : "#e0503f")); }
+function anBandPct(p) { return p >= 80 ? "#4fe0a0" : (p >= 60 ? "#ffc857" : "#ff7b6b"); }
+function anHeat(v) { const t = Math.max(0, Math.min(1, (v - 30) / 50)); return "hsl(" + Math.round(t * 120) + ",70%,86%)"; }
+function anArrow(n) { const v = anR1(n); return v > 0 ? "▲" : (v < 0 ? "▼" : "▬"); }
+function anChg(n) { return anArrow(n) + " " + anSign(n); }
+function anH(icon, title) { return `<h2 class="an-h"><span class="an-ico">${icon}</span>${title}</h2>`; }
+function anCount(v, dec, suf) { suf = suf || ""; return `<span data-an-count="${v}" data-dec="${dec}" data-suf="${suf}">${(+v).toFixed(dec)}${suf}</span>`; }
+function anGauge(value, pct, dec, suf, label, color) {
+  const R = 38, C = 2 * Math.PI * R, p = Math.max(0, Math.min(100, pct)), to = (C * (1 - p / 100)).toFixed(1);
+  return `<div class="an-gauge"><svg viewBox="0 0 92 92"><circle class="gt" cx="46" cy="46" r="${R}"/><circle class="gp" cx="46" cy="46" r="${R}" style="stroke:${color};stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${to};--full:${C.toFixed(1)};--to:${to};"/></svg><div class="gv">${anCount(value, dec, suf)}</div><div class="gl">${label}</div></div>`;
+}
+function anDonut(g) {
+  if (!g.n) return "";
+  const keys = ["A", "B", "C", "D", "E", "F"], R = 40, C = 2 * Math.PI * R;
+  let off = 0, segs = "";
+  keys.forEach((k) => {
+    if (!g.grades[k]) return;
+    const len = g.grades[k] / g.n * C;
+    segs += `<circle cx="50" cy="50" r="${R}" fill="none" stroke="${AN_GRADE_COLORS[k]}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 50 50)"><title>${k}: ${g.grades[k]}</title></circle>`;
+    off += len;
+  });
+  return `<div class="an-donutwrap"><svg viewBox="0 0 100 100" class="an-donut">${segs}<text x="50" y="49" text-anchor="middle" class="dn">${g.n}</text><text x="50" y="61" text-anchor="middle" class="dl">pupils</text></svg>
+    <div class="an-dleg">${keys.map((k) => `<div><i style="background:${AN_GRADE_COLORS[k]}"></i>${k} <b>${g.grades[k]}</b> <span>${Math.round(g.grades[k] / g.n * 100)}%</span></div>`).join("")}</div></div>`;
+}
+function anVersusHtml(M, F) {
+  if (!M.n || !F.n) return "";
+  const tot = M.avg + F.avg, bp = tot ? M.avg / tot * 100 : 50, gap = F.avg - M.avg, tie = Math.abs(gap) < 0.05;
+  const lead = tie ? "Dead heat" : (gap > 0 ? "Girls lead by " + gap.toFixed(1) : "Boys lead by " + Math.abs(gap).toFixed(1));
+  const lc = tie ? "#6b7688" : (gap > 0 ? AN_GIRL : AN_BOY);
+  return `<div class="an-vs"><div class="an-vs-h"><span class="an-boy">Boys <b>${M.avg.toFixed(1)}</b></span><span class="an-vs-badge" style="background:${lc}">${lead}</span><span class="an-girl"><b>${F.avg.toFixed(1)}</b> Girls</span></div>
+    <div class="an-vs-bar"><i style="width:${bp}%;background:${AN_BOY}"></i><i style="width:${100 - bp}%;background:${AN_GIRL}"></i></div>
+    <div class="an-vs-sub"><span>Pass rate ${Math.round(M.pass)}% · ${M.n} boys</span><span>${F.n} girls · Pass rate ${Math.round(F.pass)}%</span></div></div>`;
+}
+function anInitials(n) { const p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?").charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase(); }
+function anPodium(rows) {
+  const top = rows.slice(0, 3);
+  if (!top.length) return "";
+  const meta = [{ m: "🥇", h: 92, c: "#f2b705" }, { m: "🥈", h: 70, c: "#9aa5b8" }, { m: "🥉", h: 56, c: "#c98a4b" }];
+  const order = top.length === 1 ? [0] : (top.length === 2 ? [1, 0] : [1, 0, 2]);
+  return `<div class="an-podium">${order.map((i) => {
+    const r = top[i], m = meta[i], col = r.gender === "M" ? AN_BOY : (r.gender === "F" ? AN_GIRL : "#8a94a6");
+    return `<div class="pd"><div class="pd-av" style="background:${col}">${esc(anInitials(r.student.name))}</div><div class="pd-nm">${esc(r.student.name)}</div>${r.className ? `<div class="pd-cl">${esc(r.className)}</div>` : ""}<div class="pd-v">${r.avg.toFixed(1)}</div><div class="pd-bl" style="height:${m.h}px;background:linear-gradient(180deg,${m.c},${m.c}bb);">${m.m}</div></div>`;
+  }).join("")}</div>`;
+}
+function anTrendChart(trend) {
+  const S = [{ k: "m", c: AN_BOY, n: "Boys" }, { k: "f", c: AN_GIRL, n: "Girls" }, { k: "all", c: "#142544", n: "Class" }];
+  if (!S.some((s) => trend.filter((t) => t[s.k] !== null).length >= 2)) return "";
+  const vals = [];
+  trend.forEach((t) => S.forEach((s) => { if (t[s.k] !== null) vals.push(t[s.k]); }));
+  const lo = Math.max(0, Math.floor(Math.min.apply(null, vals) / 10) * 10 - 10), hi = Math.min(100, Math.ceil(Math.max.apply(null, vals) / 10) * 10 + 10);
+  const W = 300, H = 130, pl = 28, pr = 26, pt = 12, pb = 22;
+  const X = (i) => pl + i * (W - pl - pr) / 2, Y = (v) => pt + (hi - v) / Math.max(1, hi - lo) * (H - pt - pb);
+  let g = "";
+  [lo, (lo + hi) / 2, hi].forEach((v) => { g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d5dcea" stroke-dasharray="3 3"/><text x="${pl - 4}" y="${Y(v) + 3}" text-anchor="end">${Math.round(v)}</text>`; });
+  trend.forEach((t, i) => { g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle">Term ${i + 1}</text>`; });
+  S.forEach((s) => {
+    const pts = trend.map((t, i) => (t[s.k] === null ? null : [X(i), Y(t[s.k]), t[s.k]])).filter(Boolean);
+    if (!pts.length) return;
+    if (pts.length > 1) g += `<path class="line" d="${pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ")}" stroke="${s.c}"/>`;
+    pts.forEach((p) => { g += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.6" fill="${s.c}"><title>${s.n}: ${p[2].toFixed(1)}</title></circle>`; });
+  });
+  return `<svg class="an-chart" viewBox="0 0 ${W} ${H}">${g}</svg><div class="an-trend-leg">${S.map((s) => `<span style="color:${s.c};font-weight:800;">● ${s.n}</span>`).join("")}</div>`;
+}
+function anFinish(host) {
+  Array.prototype.forEach.call(host.children, (c, i) => { c.classList.add("an-in"); c.style.animationDelay = Math.min(i, 8) * 70 + "ms"; });
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || typeof requestAnimationFrame !== "function") return;
+  host.querySelectorAll("[data-an-count]").forEach((el) => {
+    const to = parseFloat(el.getAttribute("data-an-count")), dec = parseInt(el.getAttribute("data-dec") || "0", 10), suf = el.getAttribute("data-suf") || "";
+    if (!isFinite(to)) return;
+    const t0 = performance.now(), dur = 900;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toFixed(dec) + suf; if (k < 1) requestAnimationFrame(step); };
+    el.textContent = (0).toFixed(dec) + suf;
+    requestAnimationFrame(step);
+  });
+}
 
 /* ---------- calculations ---------- */
 function anGroup(rows) {
@@ -252,9 +397,13 @@ function anRecommendations(d, prog) {
 function anRecsHtml(recs, title) {
   if (!recs.length) return "";
   const lab = { high: "High priority", med: "Keep an eye on", info: "For information" };
-  return `<div class="card"><h2>${title || "Recommendations"}</h2>
+  const ico = { high: "🚨", med: "⚠️", info: "💡" };
+  const shortLab = { high: "high priority", med: "to watch", info: "info" };
+  const cnt = (k) => recs.filter((r) => r.level === k).length;
+  return `<div class="card">${anH("🎯", title || "Recommendations")}
+    <div class="an-chips">${["high", "med", "info"].filter(cnt).map((k) => `<span class="an-chip ${k}">${cnt(k)} ${shortLab[k]}</span>`).join("")}</div>
     <p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 8px;">Suggestions worked out from the scores. Use your own knowledge of the pupils to decide what to do.</p>
-    ${recs.map((r) => `<div class="an-rec ${r.level}"><b>${lab[r.level]} — ${esc(r.title)}</b><span class="t">${esc(r.text)}</span></div>`).join("")}</div>`;
+    ${recs.map((r) => `<div class="an-rec ${r.level}"><b><span class="ri">${ico[r.level]}</span>${lab[r.level]} — ${esc(r.title)}</b><span class="t">${esc(r.text)}</span></div>`).join("")}</div>`;
 }
 
 /* ---------- whole school (all classes) ---------- */
@@ -456,6 +605,21 @@ function renderAnalysis() {
   anRenderClass(body, classId, analysisState);
 }
 
+function anSubjectHeatTable(subjects, withClasses) {
+  return `<div class="subtable-wrap"><table class="an-t an-heat">
+    <thead><tr><th>Subject</th>${withClasses ? "<th>Cls</th>" : ""}<th>Avg</th><th>Pass</th><th class="an-boy">Boys</th><th class="an-girl">Girls</th><th>Gap</th></tr></thead>
+    <tbody>${subjects.map((s) => {
+      const both = s.m !== null && s.f !== null, gp = both ? s.f - s.m : 0;
+      return `<tr><td>${esc(s.name)}</td>${withClasses ? `<td>${s.classes}</td>` : ""}
+        <td class="h" style="background:${anHeat(s.avg)}">${s.avg.toFixed(1)}</td>
+        <td class="h" style="background:${anHeat(30 + s.pass * 0.5)}">${Math.round(s.pass)}%</td>
+        <td class="h" style="${s.m === null ? "" : "background:" + anHeat(s.m)}">${s.m === null ? "–" : s.m.toFixed(1)}</td>
+        <td class="h" style="${s.f === null ? "" : "background:" + anHeat(s.f)}">${s.f === null ? "–" : s.f.toFixed(1)}</td>
+        <td class="${both ? (gp >= 0 ? "an-girl" : "an-boy") : ""}"><b>${both ? anChg(gp) : "–"}</b></td></tr>`;
+    }).join("")}</tbody></table></div>
+    <div class="an-hl"><span>Weak</span><i></i><span>Strong</span></div>`;
+}
+
 function anRenderClass(host, classId, st, opts) {
   opts = opts || {};
   const term = st.term;
@@ -469,47 +633,52 @@ function anRenderClass(host, classId, st, opts) {
   const prog = anProgress(classId);
   const recs = anRecommendations(d, prog);
   const A = d.all, low = d.rows[d.rows.length - 1];
+  const trendChart = anTrendChart(prog.trend);
 
   host.innerHTML = back + `
-    <div class="card">
-      <h2>Snapshot — ${esc(termLabel(term))}</h2>
-      <div class="an-tiles">
-        <div class="an-tile"><b>${A.n} / ${d.students.length}</b><span>Pupils with scores</span></div>
-        <div class="an-tile"><b>${A.avg.toFixed(1)}</b><span>Class average</span></div>
-        <div class="an-tile"><b>${A.max.toFixed(1)}</b><span>Highest average</span><small>${esc(A.top.student.name)}</small></div>
-        <div class="an-tile"><b>${A.min.toFixed(1)}</b><span>Lowest average</span><small>${esc(low.student.name)}</small></div>
-        <div class="an-tile"><b>${Math.round(A.pass)}%</b><span>Pass rate (${AN_PASS}+)</span></div>
-        <div class="an-tile"><b>${Math.round(A.strong)}%</b><span>Grade A–B (${AN_STRONG}+)</span></div>
+    <div class="an-hero">
+      <div class="an-hero-t">${esc(anClassName(classId))} — ${esc(termLabel(term))}</div>
+      <div class="an-hero-s">${A.n} of ${d.students.length} pupils have scores</div>
+      <div class="an-gauges">
+        ${anGauge(A.avg, A.avg, 1, "", "Class average", anBandPct(A.avg + 10))}
+        ${anGauge(A.pass, A.pass, 0, "%", `Pass rate (${AN_PASS}+)`, anBandPct(A.pass))}
+        ${anGauge(A.strong, A.strong, 0, "%", `Grade A–B (${AN_STRONG}+)`, "#6db8ff")}
+      </div>
+      <div class="an-hero-chips">
+        <span>🏆 ${esc(A.top.student.name)} · ${A.max.toFixed(1)}</span>
+        <span>📉 ${esc(low.student.name)} · ${A.min.toFixed(1)}</span>
       </div>
     </div>
 
     <div class="card">
-      <h2>Key Findings</h2>
-      <ul class="an-ins">${d.insights.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+      ${anH("✨", "Key Findings")}
+      <div class="an-finds">${d.insights.map((t) => `<div class="an-find"><span class="fi">✔️</span><p>${esc(t)}</p></div>`).join("")}</div>
+    </div>
+
+    <div class="card">
+      ${anH("🏅", "Top 3 Pupils")}
+      ${anPodium(d.rows)}
     </div>
 
     ${anRecsHtml(recs)}
 
-    ${anGenderCardHtml(d.boys, d.girls, "Boys vs Girls")}
+    <div class="card">
+      ${anH("⚖️", "Boys vs Girls")}
+      ${anVersusHtml(d.boys, d.girls)}
+      <h2 style="margin-top:14px;font-size:12px;">Grade spread — whole class</h2>
+      ${anDonut(A)}
+    </div>
+
+    ${anGenderCardHtml(d.boys, d.girls, "Boys vs Girls — Details")}
 
     <div class="card">
-      <h2>Subject by Subject</h2>
-      <p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 8px;">Gap = girls minus boys. A plus sign means girls are ahead.</p>
-      <div class="subtable-wrap"><table class="an-t">
-        <thead><tr><th>Subject</th><th>Class</th><th>Pass</th><th class="an-boy">Boys</th><th class="an-girl">Girls</th><th>Gap</th></tr></thead>
-        <tbody>${d.subjects.map((s) => {
-          const both = s.m !== null && s.f !== null;
-          const gp = both ? s.f - s.m : 0;
-          return `<tr><td>${esc(s.name)}</td><td>${s.avg.toFixed(1)}</td><td>${Math.round(s.pass)}%</td>
-            <td class="an-boy ${both && gp < 0 ? "an-win" : ""}">${s.m === null ? "–" : s.m.toFixed(1)}</td>
-            <td class="an-girl ${both && gp > 0 ? "an-win" : ""}">${s.f === null ? "–" : s.f.toFixed(1)}</td>
-            <td>${both ? anSign(gp) : "–"}</td></tr>`;
-        }).join("")}</tbody>
-      </table></div>
+      ${anH("📚", "Subject by Subject")}
+      <p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 8px;">Cells are coloured from weak (red) to strong (green). Gap = girls minus boys: ▲ girls ahead, ▼ boys ahead.</p>
+      ${anSubjectHeatTable(d.subjects, false)}
     </div>
 
     <div class="card">
-      <h2>Pupil Ranking</h2>
+      ${anH("📊", "Pupil Ranking")}
       <p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 4px;">Each bar is the pupil's average. The dark line marks the class average (${A.avg.toFixed(1)}). <span class="an-boy">Blue</span> = boy, <span class="an-girl">pink</span> = girl, grey = gender not set.</p>
       ${d.rows.map((r) => {
         const col = r.gender === "M" ? AN_BOY : (r.gender === "F" ? AN_GIRL : "#8a94a6");
@@ -517,7 +686,7 @@ function anRenderClass(host, classId, st, opts) {
           <div class="n">${esc(r.position)}</div>
           <div><div class="nm">${esc(r.student.name)}</div>
             <div class="an-track"><div class="an-fill" style="width:${Math.max(0, Math.min(100, r.avg))}%;background:${col};"></div><div class="an-mark" style="left:${Math.max(0, Math.min(100, A.avg))}%;"></div></div></div>
-          <div class="v">${r.avg.toFixed(1)}<small class="${r.vs >= 0 ? "an-up" : "an-down"}">${anSign(r.vs)}</small></div>
+          <div class="v">${r.avg.toFixed(1)}<small class="${r.vs >= 0 ? "an-up" : "an-down"}">${anChg(r.vs)}</small></div>
         </div>`;
       }).join("")}
     </div>
@@ -525,7 +694,9 @@ function anRenderClass(host, classId, st, opts) {
     ${opts.onBack ? '<div class="card" data-an="h2h"></div>' : ""}
 
     <div class="card">
-      <h2>Progress Across Terms</h2>
+      ${anH("📈", "Progress Across Terms")}
+      ${trendChart}
+      <details class="an-det"><summary>Show the numbers</summary>
       <div class="subtable-wrap"><table class="an-t">
         <thead><tr><th></th><th>Term 1</th><th>Term 2</th><th>Term 3</th></tr></thead>
         <tbody>
@@ -533,12 +704,12 @@ function anRenderClass(host, classId, st, opts) {
           <tr><td class="an-girl">Girls</td>${prog.trend.map((t) => `<td class="an-girl">${t.f === null ? "–" : t.f.toFixed(1)}</td>`).join("")}</tr>
           <tr><td><b>Class</b></td>${prog.trend.map((t) => `<td><b>${t.all === null ? "–" : t.all.toFixed(1)}</b></td>`).join("")}</tr>
         </tbody>
-      </table></div>
+      </table></div></details>
       ${anProgressTable(prog)}
     </div>
 
     <div class="card">
-      <h2>Export Analysis</h2>
+      ${anH("📤", "Export Analysis")}
       <div class="row">
         <button class="btn secondary" data-an="print">🖨 Print / PDF</button>
         <button class="btn" data-an="excel">⬇ Excel</button>
@@ -549,6 +720,7 @@ function anRenderClass(host, classId, st, opts) {
   host.querySelector('[data-an="print"]').addEventListener("click", () => anPrint(d, prog));
   host.querySelector('[data-an="excel"]').addEventListener("click", () => anExcel(d, prog));
   if (opts.onBack) host.querySelector('[data-an="back"]').addEventListener("click", opts.onBack);
+  anFinish(host);
 }
 
 function anProgressTable(prog) {
@@ -556,11 +728,11 @@ function anProgressTable(prog) {
   if (!list.length) return "";
   const sorted = list.slice().sort((a, b) => (b.change === null ? -1e9 : b.change) - (a.change === null ? -1e9 : a.change));
   return `<h2 style="margin-top:16px;font-size:12px;">Pupil progress (first to latest scored term)</h2>
-    <div class="subtable-wrap"><table class="an-t">
+    <div class="subtable-wrap"><table class="an-t an-heat">
       <thead><tr><th>Pupil</th><th>T1</th><th>T2</th><th>T3</th><th>Change</th></tr></thead>
       <tbody>${sorted.map((p) => `<tr><td class="${p.gender === "M" ? "an-boy" : (p.gender === "F" ? "an-girl" : "")}">${esc(p.student.name)}</td>
-        ${p.v.map((x) => `<td>${x === null ? "–" : x.toFixed(1)}</td>`).join("")}
-        <td class="${p.change === null ? "" : (p.change >= 0 ? "an-up" : "an-down")}"><b>${p.change === null ? "–" : anSign(p.change)}</b></td></tr>`).join("")}</tbody>
+        ${p.v.map((x) => `<td class="h" style="${x === null ? "" : "background:" + anHeat(x)}">${x === null ? "–" : x.toFixed(1)}</td>`).join("")}
+        <td class="${p.change === null ? "" : (p.change >= 0 ? "an-up" : "an-down")}"><b>${p.change === null ? "–" : anChg(p.change)}</b></td></tr>`).join("")}</tbody>
     </table></div>`;
 }
 
@@ -707,68 +879,85 @@ function anRenderSchool(host, term) {
     const both = c.m !== null && c.f !== null;
     const gp = both ? c.f - c.m : 0;
     return `<tr><td><button class="an-link" data-an-class="${esc(c.cls.id)}">${esc(c.cls.name)}</button></td><td>${c.n}</td><td><b>${c.avg.toFixed(1)}</b></td><td>${Math.round(c.pass)}%</td>
-      <td class="an-boy">${c.m === null ? "–" : c.m.toFixed(1)}</td><td class="an-girl">${c.f === null ? "–" : c.f.toFixed(1)}</td><td>${both ? anSign(gp) : "–"}</td></tr>`;
+      <td class="an-boy">${c.m === null ? "–" : c.m.toFixed(1)}</td><td class="an-girl">${c.f === null ? "–" : c.f.toFixed(1)}</td><td>${both ? anChg(gp) : "–"}</td></tr>`;
   }).join("");
+  const medals = ["🥇", "🥈", "🥉"];
+  const leaderboard = sc.classRows.map((c, i) => `<div class="an-cl"><div class="cl-rk">${i < 3 ? medals[i] : i + 1}</div>
+      <div><div class="cl-top"><button class="an-link" data-an-class="${esc(c.cls.id)}">${esc(c.cls.name)}</button><span style="color:${anBand(c.avg)};">${c.avg.toFixed(1)}</span></div>
+        <div class="an-track"><div class="an-fill" style="width:${Math.max(0, Math.min(100, c.avg))}%;background:${anBand(c.avg)};"></div><div class="an-mark" style="left:${AN_PASS}%;"></div></div>
+        <div class="cl-sub"><span class="pill">Pass ${Math.round(c.pass)}%</span><span class="an-boy">Boys ${c.m === null ? "–" : c.m.toFixed(1)}</span><span class="an-girl">Girls ${c.f === null ? "–" : c.f.toFixed(1)}</span><span>${c.n} pupils</span></div></div></div>`).join("");
+  const byCls = {};
+  support.forEach((r) => { byCls[r.className] = (byCls[r.className] || 0) + 1; });
+  const sev = (a) => (a < 40 ? ["Critical", "#c0392b"] : ["At risk", "#d9822b"]);
+  const best = sc.classRows[0];
 
   host.innerHTML = `
-    <div class="card">
-      <h2>School Snapshot — ${esc(termLabel(term))}</h2>
-      <div class="an-tiles">
-        <div class="an-tile"><b>${A.n} / ${sc.onRoll}</b><span>Pupils with scores</span><small>${sc.scoredClasses.length} of ${sc.list.length} classes</small></div>
-        <div class="an-tile"><b>${A.avg.toFixed(1)}</b><span>School average</span></div>
-        <div class="an-tile"><b>${Math.round(A.pass)}%</b><span>Pass rate (${AN_PASS}+)</span></div>
-        <div class="an-tile"><b>${Math.round(A.strong)}%</b><span>Grade A–B (${AN_STRONG}+)</span></div>
-        <div class="an-tile"><b class="an-boy">${M.n ? M.avg.toFixed(1) : "–"}</b><span>Boys average (${M.n})</span></div>
-        <div class="an-tile"><b class="an-girl">${F.n ? F.avg.toFixed(1) : "–"}</b><span>Girls average (${F.n})</span></div>
+    <div class="an-hero">
+      <div class="an-hero-t">School Snapshot</div>
+      <div class="an-hero-s">${esc(termLabel(term))} · ${sc.scoredClasses.length} of ${sc.list.length} classes with scores</div>
+      <div class="an-gauges">
+        ${anGauge(A.avg, A.avg, 1, "", "School average", anBandPct(A.avg + 10))}
+        ${anGauge(A.pass, A.pass, 0, "%", `Pass rate (${AN_PASS}+)`, anBandPct(A.pass))}
+        ${anGauge(A.strong, A.strong, 0, "%", `Grade A–B (${AN_STRONG}+)`, "#6db8ff")}
+      </div>
+      <div class="an-hero-chips">
+        <span>👥 ${A.n} / ${sc.onRoll} pupils scored</span>
+        ${best ? `<span>🏫 Best class: ${esc(best.cls.name)} (${best.avg.toFixed(1)})</span>` : ""}
+        ${M.n ? `<span>Boys ${M.avg.toFixed(1)}</span>` : ""}${F.n ? `<span>Girls ${F.avg.toFixed(1)}</span>` : ""}
       </div>
     </div>
 
     ${anRecsHtml(sc.recs)}
 
     <div class="card">
-      <h2>Class Comparison</h2>
-      <p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 6px;">Ranked by class average. Tap a class name for its full analysis. Gap = girls minus boys.</p>
-      ${sc.classRows.map((c) => `<div class="an-lbl"><button class="an-link" data-an-class="${esc(c.cls.id)}">${esc(c.cls.name)}</button><span>${c.avg.toFixed(1)}</span></div>${anBar(c.avg, "#2f6feb")}`).join("")}
-      <div style="height:10px;"></div>
-      <div class="subtable-wrap"><table class="an-t">
-        <thead><tr><th>Class</th><th>Pupils</th><th>Avg</th><th>Pass</th><th class="an-boy">Boys</th><th class="an-girl">Girls</th><th>Gap</th></tr></thead>
-        <tbody>${classRowsHtml}</tbody>
-      </table></div>
+      ${anH("🏫", "Class Leaderboard")}
+      <p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 4px;">Ranked by class average. The dark line marks the pass mark (${AN_PASS}). Tap a class name for its full analysis.</p>
+      ${leaderboard}
+      <details class="an-det"><summary>Show detailed table</summary>
+        <p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 6px;">Gap = girls minus boys: ▲ girls ahead, ▼ boys ahead.</p>
+        <div class="subtable-wrap"><table class="an-t">
+          <thead><tr><th>Class</th><th>Pupils</th><th>Avg</th><th>Pass</th><th class="an-boy">Boys</th><th class="an-girl">Girls</th><th>Gap</th></tr></thead>
+          <tbody>${classRowsHtml}</tbody>
+        </table></div>
+      </details>
     </div>
 
-    ${anGenderCardHtml(Object.assign({}, M, { top: M.top && Object.assign({}, M.top) }), F, "Boys vs Girls — Whole School")}
+    <div class="card">
+      ${anH("⚖️", "Boys vs Girls — Whole School")}
+      ${anVersusHtml(M, F)}
+      <h2 style="margin-top:14px;font-size:12px;">Grade spread — whole school</h2>
+      ${anDonut(A)}
+    </div>
+
+    ${anGenderCardHtml(Object.assign({}, M, { top: M.top && Object.assign({}, M.top) }), F, "Boys vs Girls — Details")}
 
     <div class="card">
-      <h2>Top Performers</h2>
+      ${anH("🏅", "Top Performers")}
       <p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 4px;">Highest averages across the school. Classes take different subjects, so use this as a guide.</p>
-      ${sc.rows.slice(0, 10).map((r, i) => `<div class="an-rank"><div class="n">${i + 1}</div>
-        <div><div class="nm ${nameCls(r.gender)}">${esc(r.student.name)}</div><div style="font-size:10px;color:var(--muted);">${esc(r.className)} · position ${esc(r.position)} in class</div></div>
+      ${anPodium(sc.rows)}
+      <div style="height:12px;"></div>
+      ${sc.rows.slice(3, 10).map((r, i) => `<div class="an-rank"><div class="n">${i + 4}</div>
+        <div><div class="nm ${nameCls(r.gender)}">${esc(r.student.name)}</div><div class="an-track"><div class="an-fill" style="width:${Math.max(0, Math.min(100, r.avg))}%;background:${r.gender === "M" ? AN_BOY : (r.gender === "F" ? AN_GIRL : "#8a94a6")};"></div></div><div class="sub">${esc(r.className)} · position ${esc(r.position)} in class</div></div>
         <div class="v">${r.avg.toFixed(1)}</div></div>`).join("")}
     </div>
 
     <div class="card">
-      <h2>Pupils Needing Support</h2>
-      ${support.length ? `<p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 4px;">${support.length} pupil${support.length === 1 ? "" : "s"} under ${AN_PASS}${support.length > 15 ? ", lowest 15 shown (all are in the export)" : ""}.</p>
-      ${support.slice(0, 15).map((r) => `<div class="an-rank"><div class="n">${esc(r.position)}</div>
-        <div><div class="nm ${nameCls(r.gender)}">${esc(r.student.name)}</div><div style="font-size:10px;color:var(--muted);">${esc(r.className)}</div></div>
-        <div class="v an-down">${r.avg.toFixed(1)}</div></div>`).join("")}` : `<div class="empty">Every scored pupil is at ${AN_PASS} or above.</div>`}
+      ${anH("🤝", "Pupils Needing Support")}
+      ${support.length ? `<p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 6px;">${support.length} pupil${support.length === 1 ? "" : "s"} under ${AN_PASS}${support.length > 15 ? ", lowest 15 shown (all are in the export)" : ""}.</p>
+      <div class="an-chips">${Object.keys(byCls).sort((a, b) => byCls[b] - byCls[a]).map((k) => `<span class="an-chip" style="background:#d9822b;">${esc(k)} · ${byCls[k]}</span>`).join("")}</div>
+      ${support.slice(0, 15).map((r) => { const sv = sev(r.avg); return `<div class="an-rank sp"><div class="n">${esc(r.position)}</div>
+        <div><div class="nm ${nameCls(r.gender)}">${esc(r.student.name)}</div><div class="sub">${esc(r.className)}</div></div>
+        <div class="v an-down">${r.avg.toFixed(1)}<span class="an-sev" style="background:${sv[1]};">${sv[0]}</span></div></div>`; }).join("")}` : `<div class="empty">🎉 Every scored pupil is at ${AN_PASS} or above.</div>`}
     </div>
 
     <div class="card">
-      <h2>Subjects Across the School</h2>
-      <p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 8px;">Same-named subjects from every class are combined. Weakest first. Gap = girls minus boys.</p>
-      <div class="subtable-wrap"><table class="an-t">
-        <thead><tr><th>Subject</th><th>Cls</th><th>Avg</th><th>Pass</th><th class="an-boy">Boys</th><th class="an-girl">Girls</th><th>Gap</th></tr></thead>
-        <tbody>${sc.subjects.map((s) => {
-          const both = s.m !== null && s.f !== null;
-          return `<tr><td>${esc(s.name)}</td><td>${s.classes}</td><td>${s.avg.toFixed(1)}</td><td>${Math.round(s.pass)}%</td>
-            <td class="an-boy">${s.m === null ? "–" : s.m.toFixed(1)}</td><td class="an-girl">${s.f === null ? "–" : s.f.toFixed(1)}</td><td>${both ? anSign(s.f - s.m) : "–"}</td></tr>`;
-        }).join("")}</tbody>
-      </table></div>
+      ${anH("📚", "Subjects Across the School")}
+      <p class="hint" style="font-size:11px;color:var(--muted);margin:0 0 8px;">Same-named subjects from every class are combined, weakest first. Cells are coloured from weak (red) to strong (green). Gap = girls minus boys: ▲ girls ahead, ▼ boys ahead.</p>
+      ${anSubjectHeatTable(sc.subjects, true)}
     </div>
 
     <div class="card">
-      <h2>Export School Analysis</h2>
+      ${anH("📤", "Export School Analysis")}
       <div class="row">
         <button class="btn secondary" data-an="sprint">🖨 Print / PDF</button>
         <button class="btn" data-an="sexcel">⬇ Excel</button>
@@ -779,6 +968,7 @@ function anRenderSchool(host, term) {
   }));
   host.querySelector('[data-an="sprint"]').addEventListener("click", () => anSchoolPrint(sc));
   host.querySelector('[data-an="sexcel"]').addEventListener("click", () => anSchoolExcel(sc));
+  anFinish(host);
 }
 
 function anSchoolPrint(sc) {

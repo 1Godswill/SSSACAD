@@ -172,8 +172,8 @@ function gateCardStyle(label) {
 function renderGatePickerStep(el, classes) {
   el.innerHTML = `
     <div class="gate-card gate-card-wide">
-      <img src="icons/logo.png" alt="" class="gate-logo">
-      <h1 class="gate-title no-caps">ST. STEPHEN'S SCHOOL OTUOKE</h1>
+      <img src="${esc(brandLogoSrc())}" alt="" class="gate-logo">
+      <h1 class="gate-title no-caps">${esc(brandName())}</h1>
       <div class="gate-pick-head">
         <div class="gate-pick-cap">${GI('<path d="M24 8L4 18l20 10 20-10L24 8z"/><path d="M12 24v10c0 3 6 6 12 6s12-3 12-6V24"/><path d="M44 18v12"/>')}</div>
         <div class="gate-pick-title">Choose your class to continue</div>
@@ -330,7 +330,7 @@ function renderGateCodeStep(el, classId) {
   const codeLen = cls && cls.accessCode ? cls.accessCode.length : 4;
   el.innerHTML = `
     <div class="gate-card">
-      <img src="icons/logo.png" alt="" class="gate-logo">
+      <img src="${esc(brandLogoSrc())}" alt="" class="gate-logo">
       <h1 class="gate-title">${esc(cls ? cls.name : "This class")}</h1>
       <div id="gateFace" style="font-size:33px;line-height:1;height:40px;margin:2px 0 -2px;">&nbsp;</div>
       <p class="gate-sub">Enter the access code</p>

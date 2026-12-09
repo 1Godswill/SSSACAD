@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.25.0 — New header and School Branding
+
+- **New header:** a rounded school card (logo, name, school levels as bullets, "Report Card System" and version) with a slim date-and-time bar underneath. The sync status ("Synced", "Syncing", "Offline", "Error") now sits at the right of the date bar, and the Install button is a small round button there (only shown in the browser, not in the installed app).
+- **Admin > School Branding (new):** upload your own logo, type the school name, and type up to four school levels (for example Creche, Nursery, Primary, Secondary). The header and the class-select screen update at once, and the settings sync to your other devices and are included in backups.
+- Report cards, broadsheets and exports still carry the St. Stephen's wording for now.
+
+## 3.24.2 — Tab name kept as Analysis
+
+- The class tab keeps its name, **Analysis**. It shows the new performance design for that class only.
+
+## 3.24.0 — A brighter Performance analysis
+
+- **Admin > Performance** and the class **Analysis** tab have a new look: a gradient summary banner with animated gauges (average, pass rate, grade A–B), colour-coded class leaderboard with medals and a pass-mark line, a boys-vs-girls head-to-head bar, a grade-spread donut, a Top 3 podium, severity tags for pupils needing support, and a weak-to-strong colour heatmap for subjects.
+- Progress across terms now has a line chart, with ▲/▼ arrows for improvement or decline.
+- Recommendations now carry icons and a count of how many are high priority.
+- Printing and Excel exports are unchanged.
+
 ## 3.23.2 — Update checks every 20 minutes, Check button always visible
 
 - The installed app now looks for a new version when it opens, when it comes back to the front, and every **20 minutes** while it is open (was every 6 hours). The browser / web-app version also checks every 20 minutes (was 30).

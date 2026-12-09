@@ -43,9 +43,35 @@
   body{margin:0;font-family:-apple-system,Roboto,"Segoe UI",Arial,sans-serif;font-size:15px;background:var(--bg);color:var(--text);position:relative;}
   body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     background-image:url('icons/logo.png');background-repeat:repeat;background-size:90px 90px;opacity:.03;}
-  header{background:var(--navy);color:#fff;padding:14px 10px;position:fixed;top:0;left:0;right:0;z-index:30;box-shadow:0 2px 10px rgba(16,35,64,.18);}
-  header h1{margin:0;font-size:15px;font-weight:700;}
-  header p{margin:2px 0 0;font-size:10px;opacity:.8;}
+  /* ---- Header: school card + date bar ---- */
+  header{background:linear-gradient(#eeeaf7,#f3effa);color:var(--navy);padding:8px 10px 6px;position:fixed;top:0;left:0;right:0;z-index:30;}
+  .hdr-card{position:relative;overflow:hidden;border-radius:26px;padding:12px 12px;display:flex;gap:10px;align-items:center;
+    background:linear-gradient(135deg,#fff 0%,#f6f0fb 60%,#efe6f8 100%);box-shadow:0 8px 24px rgba(123,44,191,.18),inset 0 0 0 1px rgba(255,255,255,.8);}
+  .hdr-card::before{content:"";position:absolute;inset:0;background:url(icons/school-bg.jpg) right center/cover;opacity:.06;
+    -webkit-mask-image:linear-gradient(90deg,transparent 35%,#000 90%);mask-image:linear-gradient(90deg,transparent 35%,#000 90%);pointer-events:none;}
+  .hdr-sw1{position:absolute;left:-18px;bottom:-26px;width:90px;height:60px;background:linear-gradient(135deg,#b0239a,#d65bd0);border-radius:50%;opacity:.9;pointer-events:none;}
+  .hdr-sw2{position:absolute;right:-22px;bottom:-22px;width:70px;height:50px;background:#c9a6f0;border-radius:50%;opacity:.7;pointer-events:none;}
+  .hdr-sw3{position:absolute;right:-30px;top:-30px;width:110px;height:70px;background:linear-gradient(135deg,#b0239a,#7b2cbf);opacity:.9;clip-path:polygon(30% 0,100% 0,100% 80%);pointer-events:none;}
+  .hdr-logo{position:relative;z-index:1;width:62px;height:62px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 4px rgba(120,30,120,.25));}
+  .hdr-bar{position:relative;z-index:1;width:3px;align-self:stretch;margin:6px 0;border-radius:3px;background:linear-gradient(#b0239a,#7b2cbf);flex:0 0 auto;}
+  .hdr-txt{position:relative;z-index:1;min-width:0;flex:1;}
+  header h1.hdr-name{margin:0;font-size:19px;line-height:1.08;font-weight:900;color:#0d1a4a;letter-spacing:-.2px;overflow-wrap:anywhere;}
+  .hdr-levels{list-style:none;display:flex;flex-wrap:wrap;gap:3px 11px;margin:7px 0 0;padding:0;}
+  .hdr-levels li{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#3b2a6b;}
+  .hdr-levels li::before{content:"";width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,#b0239a,#7b2cbf);}
+  header p.hdr-sub{margin:6px 0 0;font-size:11px;line-height:1.3;color:#1d2a55;opacity:1;}
+  .hdr-date{margin:5px 0 0;display:flex;align-items:center;gap:8px;padding:5px 8px 5px 7px;border-radius:999px;background:linear-gradient(135deg,#fff,#f4ecfb);box-shadow:0 6px 16px rgba(123,44,191,.15),inset 0 0 0 1px rgba(255,255,255,.9);}
+  .hdr-cal{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,#a02bc0,#6a2bbf);display:grid;place-items:center;flex:0 0 auto;}
+  .hdr-dv{width:2px;height:20px;background:linear-gradient(#b0239a,#7b2cbf);border-radius:2px;flex:0 0 auto;}
+  header .hdr-clock{flex:1;min-width:0;margin:0;font-weight:700;font-size:11.5px;color:#0d1a4a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  header #installAppBtn{flex:0 0 auto;width:26px;height:26px;padding:0;border-radius:50%;border:none;background:linear-gradient(135deg,#a02bc0,#6a2bbf);color:#fff;font-size:13px;font-weight:700;line-height:1;}
+  .hdr-date .sbadge{font-size:10.5px;font-weight:800;padding:4px 9px 4px 6px;border:1.5px solid transparent;}
+  @media (max-width:380px){ .hdr-date{gap:6px;} header .hdr-clock{font-size:10.5px;} .hdr-date .sbadge{font-size:9.5px;padding:3px 7px 3px 5px;} }
+  .hdr-date .sbadge.sb-synced{background:linear-gradient(#f2fff7,#d9f6e4);border-color:#6fd39b;color:#0f7a3d;}
+  .hdr-date .sbadge.sb-synced svg path{stroke:#fff;}
+  .hdr-date .sbadge.sb-syncing{background:#e8f1ff;border-color:#9cc4ff;color:#1f5fe0;}
+  .hdr-date .sbadge.sb-offline{background:#fff1e2;border-color:#ffc58a;color:#b35a06;}
+  .hdr-date .sbadge.sb-error{background:#ffe9eb;border-color:#ff9aa2;color:#c0182a;}
   nav{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--navy-2);position:fixed;left:0;right:0;z-index:29;padding:6px 5px;}
   nav button{flex:0 0 auto;background:none;border:none;color:#fff;padding:9px 14px;font-size:12px;opacity:.75;white-space:nowrap;border-radius:9px;font-weight:600;}
   nav button.active{opacity:1;background:var(--brand);}
@@ -511,19 +537,22 @@
 <div id="printStamp"></div>
 
 <header>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <img src="icons/logo.png" alt="School logo" style="width:42px;height:42px;flex:0 0 auto;">
-      <div>
-        <h1 class="no-caps">ST. STEPHEN'S SCHOOL OTUOKE</h1>
-        <p>Nursery, Primary and Secondary School — Report Card System <span id="appVersionBadge" style="opacity:.8;"></span></p>
-        <p id="liveClock" class="no-caps" style="margin:2px 0 0;font-size:10px;font-weight:700;color:var(--brand);"></p>
-      </div>
+  <div class="hdr-card">
+    <div class="hdr-sw1"></div><div class="hdr-sw2"></div><div class="hdr-sw3"></div>
+    <img id="hdrLogo" class="hdr-logo" src="icons/logo.png" alt="School logo">
+    <div class="hdr-bar"></div>
+    <div class="hdr-txt">
+      <h1 id="hdrName" class="hdr-name no-caps">ST. STEPHEN'S SCHOOL OTUOKE</h1>
+      <ul id="hdrLevels" class="hdr-levels no-caps"><li>Creche</li><li>Nursery</li><li>Primary</li><li>Secondary</li></ul>
+      <p class="hdr-sub">Report Card System <span id="appVersionBadge"></span></p>
     </div>
-    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto;">
-    <span id="hdrSyncBadge" class="no-print" style="display:none;cursor:pointer;"></span>
-    <button id="installAppBtn" class="no-print" style="flex:0 0 auto;background:var(--brand);color:#fff;border:none;padding:8px 14px;border-radius:9px;font-size:11px;font-weight:700;white-space:nowrap;">⬇ Install</button>
-    </div>
+  </div>
+  <div class="hdr-date no-print">
+    <div class="hdr-cal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><circle cx="8" cy="14" r=".6"/><circle cx="12" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/><circle cx="8" cy="18" r=".6"/><circle cx="12" cy="18" r=".6"/></svg></div>
+    <div class="hdr-dv"></div>
+    <p id="liveClock" class="hdr-clock no-caps"></p>
+    <button id="installAppBtn" class="no-print" type="button" title="Install app" aria-label="Install app">⬇</button>
+    <span id="hdrSyncBadge" class="no-print" style="display:none;cursor:pointer;flex:0 0 auto;"></span>
   </div>
 </header>
 
@@ -571,6 +600,7 @@ document.addEventListener("input", function (e) {
 </script>
 <script src="version.js"></script>
 <script src="app.js"></script>
+<script src="branding.js"></script>
 <script src="history.js"></script>
 <script src="ui.js"></script>
 <script src="analysis.js"></script>

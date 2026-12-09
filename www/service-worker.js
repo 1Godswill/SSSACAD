@@ -23,6 +23,7 @@ const APP_SHELL = [
   "./classbackup.js",
   "./login.js",
   "./sync.js",
+  "./branding.js",
   "./sync-badge.js",
   "./admin.js",
   "./promote.js",

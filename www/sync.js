@@ -100,7 +100,7 @@ const Sync = (function () {
   const LOADERS = {
     classes: loadClasses, classSubjects: loadClassSubjects, students: loadStudents,
     scores: loadScores, attendance: loadAttendance, announcements: loadAnnouncements, gateAnnouncement: loadGateAnnouncement,
-    adminPin: getAdminPin, devices: loadDevices, buzz: loadBuzz, subjectTomb: loadSubjectTomb, history: loadHistory,
+    adminPin: getAdminPin, devices: loadDevices, buzz: loadBuzz, subjectTomb: loadSubjectTomb, history: loadHistory, branding: loadBranding,
   };
   // Presence rides the same pull/push cycle as the app's own data (so it
   // reaches every device without a second channel) but stays out of
