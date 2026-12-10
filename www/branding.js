@@ -21,10 +21,24 @@ const Branding = (function () {
       }
       ul.style.display = b.levels.length ? "" : "none";
     }
+    fitName();
     document.title = b.name;
     document.querySelectorAll(".gate-logo").forEach((i) => { if (i.getAttribute("src") !== (b.logo || "icons/logo.png")) i.setAttribute("src", b.logo || "icons/logo.png"); });
     if (typeof layoutFixedStack === "function") layoutFixedStack();
   }
+
+  /* Keeps the school name on one line by shrinking the letters to fit (never below 11px);
+     a very long name falls back to two lines instead. */
+  function fitName() {
+    const h = document.getElementById("hdrName");
+    if (!h || !h.clientWidth) return;
+    h.classList.remove("wrap");
+    let size = 19;
+    h.style.fontSize = size + "px";
+    while (h.scrollWidth > h.clientWidth && size > 11) { size -= 0.5; h.style.fontSize = size + "px"; }
+    if (h.scrollWidth > h.clientWidth) { h.classList.add("wrap"); h.style.fontSize = "15px"; }
+  }
+  window.addEventListener("resize", fitName);
 
   function cardHtml() {
     const b = loadBranding();

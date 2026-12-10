@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.25.1 — Compact header
+
+- The school card is shorter: tighter line spacing, a smaller logo, and the school name stays on one line (the letters shrink automatically to fit longer names).
+
 ## 3.25.0 — New header and School Branding
 
 - **New header:** a rounded school card (logo, name, school levels as bullets, "Report Card System" and version) with a slim date-and-time bar underneath. The sync status ("Synced", "Syncing", "Offline", "Error") now sits at the right of the date bar, and the Install button is a small round button there (only shown in the browser, not in the installed app).
