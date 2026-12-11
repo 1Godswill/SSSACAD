@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.26.0 — Number keypad for Score Entry and Register
+
+- Tapping a score box (Test 1, Test 2, Exam) or a Register week box now opens an on-screen number keypad instead of the phone's keyboard: digits 0-9, delete, a down arrow (next pupil, same column), a right arrow (next box; at the end of a row it continues with the next pupil) and Hide.
+- Scores and attendance are saved the same way as before, so every limit still applies.
+
 ## 3.25.1 — Compact header
 
 - The school card is shorter: tighter line spacing, a smaller logo, and the school name stays on one line (the letters shrink automatically to fit longer names).

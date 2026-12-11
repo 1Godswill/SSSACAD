@@ -43,6 +43,21 @@
   body{margin:0;font-family:-apple-system,Roboto,"Segoe UI",Arial,sans-serif;font-size:15px;background:var(--bg);color:var(--text);position:relative;}
   body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     background-image:url('icons/logo.png');background-repeat:repeat;background-size:90px 90px;opacity:.03;}
+  /* ---- Score Entry number keypad ---- */
+  #numPad{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(#f1edf9,#e6e0f3);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(40,20,80,.22);user-select:none;-webkit-user-select:none;touch-action:manipulation;}
+  #numPad.open{display:grid;animation:npUp .16s ease-out;}
+  @keyframes npUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  #numPad.np-shake{animation:npShake .25s;}
+  @keyframes npShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .np-key{height:50px;border:none;border-radius:14px;background:#fff;color:#0d1a4a;font:800 22px/1 inherit;font-family:inherit;box-shadow:0 2px 0 rgba(90,60,140,.18);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .np-key:active{transform:translateY(1px);background:#f0e9fb;}
+  .np-act{background:#fbe8ee;color:#b3213f;}
+  .np-nav{background:linear-gradient(135deg,#a02bc0,#6a2bbf);color:#fff;}
+  .np-nav:active{background:linear-gradient(135deg,#8f22ad,#5a22a8);}
+  .np-zero{grid-column:span 2;}
+  .np-hide{grid-column:span 2;background:#dcd5ec;color:#3b2a6b;font-size:15px;}
+  .se-input.np-cur,.wk-input.np-cur{outline:3px solid #6a2bbf;outline-offset:0;border-radius:10px;background:#faf6ff;}
   /* ---- Header: school card + date bar ---- */
   header{background:linear-gradient(#eeeaf7,#f3effa);color:var(--navy);padding:8px 10px 6px;position:fixed;top:0;left:0;right:0;z-index:30;}
   .hdr-card{position:relative;overflow:hidden;border-radius:26px;padding:9px 12px;display:flex;gap:8px;align-items:center;
@@ -602,6 +617,7 @@ document.addEventListener("input", function (e) {
 <script src="version.js"></script>
 <script src="app.js"></script>
 <script src="branding.js"></script>
+<script src="keypad.js"></script>
 <script src="history.js"></script>
 <script src="ui.js"></script>
 <script src="analysis.js"></script>

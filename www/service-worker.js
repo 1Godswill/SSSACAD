@@ -24,6 +24,7 @@ const APP_SHELL = [
   "./login.js",
   "./sync.js",
   "./branding.js",
+  "./keypad.js",
   "./sync-badge.js",
   "./admin.js",
   "./promote.js",
