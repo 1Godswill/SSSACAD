@@ -267,6 +267,13 @@ const SYNCED_KEYS = ["classes", "classSubjects", "students", "scores", "attendan
 // this rides alongside SYNCED_KEYS during a sync.
 const PRESENCE_KEYS = ["devices", "buzz"];
 
+/* Score and Register boxes use the app's own number keypad (keypad.js). On a touch screen the box is made
+   read-only so the phone's keyboard can never open on top of it; the keypad still fills it in. On a
+   computer the boxes stay normal so the real keyboard works. */
+function noKeyboardAttrs() {
+  try { if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return ' readonly inputmode="none"'; } catch (e) {}
+  return "";
+}
 function newId() { return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
 /* ---------- Device identity & presence ----------

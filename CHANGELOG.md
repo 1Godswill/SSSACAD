@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.26.1 — Keypad fix
+
+- On touch screens the Score Entry and Register boxes are now read-only, so the phone's own keyboard can no longer open on top of the app's number keypad. Computers keep normal typing.
+
 ## 3.26.0 — Number keypad for Score Entry and Register
 
 - Tapping a score box (Test 1, Test 2, Exam) or a Register week box now opens an on-screen number keypad instead of the phone's keyboard: digits 0-9, delete, a down arrow (next pupil, same column), a right arrow (next box; at the end of a row it continues with the next pupil) and Hide.

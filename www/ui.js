@@ -873,7 +873,7 @@ function renderScoreEntry() {
 
   function seScoreCell(row, field, studentId, off) {
     const shown = row.entered[field] ? row[field] : "";
-    return `<td><input type="number" inputmode="none" class="se-input" ${off} data-student="${esc(studentId)}" data-field="${field}" value="${shown}" min="0" max="${seMaxFor(field, row)}" style="width:56px;padding:4px;"></td>`;
+    return `<td><input type="number"${noKeyboardAttrs()} class="se-input" ${off} data-student="${esc(studentId)}" data-field="${field}" value="${shown}" min="0" max="${seMaxFor(field, row)}" style="width:56px;padding:4px;"></td>`;
   }
 
   function refreshScoreEntryComputed() {
@@ -1006,7 +1006,7 @@ function renderRegister() {
         const eligible = eligibleDaysForStudentWeek(classId, s.id, wi);
         const weekCap = presentCapFor(classId, s.id, wi);
         const shownVal = (weeks[wi] === undefined || weeks[wi] === null || weeks[wi] === "") ? "" : Math.min(Number(weeks[wi]) || 0, weekCap);
-        return `<td><input type="number" inputmode="none" class="wk-input" data-student="${esc(s.id)}" data-week="${wi}" value="${shownVal}" min="0" max="${weekCap}" style="width:44px;padding:4px;" title="${eligible} day(s) eligible this week"></td>`;
+        return `<td><input type="number"${noKeyboardAttrs()} class="wk-input" data-student="${esc(s.id)}" data-week="${wi}" value="${shownVal}" min="0" max="${weekCap}" style="width:44px;padding:4px;" title="${eligible} day(s) eligible this week"></td>`;
       }).join("");
       const enrollRow = open ? `
         <tr class="enroll-row">
