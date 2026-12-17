@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.26.2 — Phone Back button
+
+- The phone's Back button now steps back inside the app instead of closing it: it hides the keypad, closes pop-ups and previews, leaves Admin sections, and returns from an opened section to the home screen.
+- On the home screen (or the class list) the first Back press shows "Press back again to exit"; the app only closes if Back is pressed again within 2 seconds.
+
 ## 3.26.1 — Keypad fix
 
 - On touch screens the Score Entry and Register boxes are now read-only, so the phone's own keyboard can no longer open on top of the app's number keypad. Computers keep normal typing.
