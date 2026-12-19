@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.30.0 — Rename subjects
+
+- **Score Entry > Rename (new):** pick a subject and tap **✎ Rename**, type the new name (for example English to English Language) and save. In **Arrange subjects** every subject also has a ✎ button.
+- The new name is used everywhere at once: the subject list, report sheets, broadsheets, the class report, Excel exports and Analysis. The subject keeps its place in the order.
+- All scores already entered (every term) and every pupil's "Not taking" tick move to the new name, so no positions, totals or averages change.
+- A rename is refused, with a message and nothing changed, if the new name is already used by another subject in that class, or if it would change a subject into (or out of) a "Pract..." course while scores exist, because those are marked out of 100 in total.
+- The old name is marked as removed so another device that has not synced yet cannot bring it back. Adding the old name again later starts a fresh, empty subject.
+
 ## 3.29.0 — Drag to arrange subjects
 
 - **Score Entry > Arrange subjects (new):** tap the button, then hold and drag the dots beside a subject to move it up or down, so the list matches your report booklet. Tap "Done arranging" when finished.

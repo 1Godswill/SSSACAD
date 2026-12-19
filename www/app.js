@@ -861,6 +861,73 @@ function addSubjectToClass(classId, subjectName) {
   return name;
 }
 
+/* Renames a subject of one class everywhere it is stored, in one all-or-nothing step:
+     - the class's subject list (the subject keeps its place in the order),
+     - every pupil's scores for it, in every term,
+     - the "Not taking" ticks of the class's pupils.
+   The old name is then marked as removed (the same tombstone a deleted subject gets) so a device that has
+   not synced yet cannot bring the old name, or its old scores, back. Report sheets, broadsheets, exports and
+   Analysis all read the subject list and the scores, so they show the new name at once.
+   Returns { ok:true, name } or { ok:false, reason }. */
+function renameSubjectInClass(classId, oldName, rawNewName) {
+  const chk = checkSubjectName(rawNewName);
+  if (!chk.ok) return chk;
+  const newName = chk.name;
+  const cs = loadClassSubjects();
+  const list = Array.isArray(cs[classId]) ? cs[classId] : [];
+  const idx = list.indexOf(oldName);
+  if (idx === -1) return { ok: false, reason: "That subject is no longer in this class" };
+  if (newName === oldName) return { ok: false, reason: "That is already the subject's name" };
+  if (list.some((n, i) => i !== idx && String(n).toLowerCase() === newName.toLowerCase())) {
+    return { ok: false, reason: "\"" + newName + "\" is already a subject in this class" };
+  }
+
+  const scores = loadScores();
+  const terms = Object.keys((scores[classId] || {})).filter((term) => scores[classId][term] && oldName in scores[classId][term]);
+  const hasScores = terms.some((term) => { const bySid = scores[classId][term][oldName]; return bySid && Object.keys(bySid).length > 0; });
+  // Practical courses ("Pract...") are marked out of 100 in total, other subjects out of 40 + 60, so changing
+  // between the two kinds would leave existing scores outside the new limits.
+  if (hasScores && isPracticalSubject(oldName) !== isPracticalSubject(newName)) {
+    return { ok: false, reason: "Scores are already entered, and a name starting with \"Pract\" is marked differently from other subjects (out of 100 in total). Keep or drop the \"Pract\" start to match the old name." };
+  }
+
+  try {
+    DB.transaction(() => {
+      const next = list.slice(); next[idx] = newName;
+      cs[classId] = next;
+      saveClassSubjects(cs);
+
+      if (terms.length) {
+        terms.forEach((term) => {
+          scores[classId][term][newName] = scores[classId][term][oldName];
+          delete scores[classId][term][oldName];
+        });
+        saveScores(scores);
+      }
+
+      const students = loadStudents();
+      let ntTouched = false;
+      students.forEach((st) => {
+        if (st.classId === classId && st.notTaking && st.notTaking[oldName]) {
+          st.notTaking = Object.assign({}, st.notTaking);
+          st.notTaking[newName] = true;
+          st.notTaking[oldName] = undefined;
+          ntTouched = true;
+        }
+      });
+      if (ntTouched) saveStudents(students);
+
+      const tomb = loadSubjectTomb();
+      tomb[subjectTombKey(classId, oldName)] = true;
+      tomb[subjectTombKey(classId, newName)] = false;   // in case this name was removed earlier
+      saveSubjectTomb(tomb);
+    });
+  } catch (e) {
+    return { ok: false, reason: "Could not save (the phone's storage may be full). Nothing was changed." };
+  }
+  return { ok: true, name: newName };
+}
+
 // removeSubjectFromClass() lives in history.js: it deletes the subject's scores and
 // "Not taking" ticks and keeps an undo copy.
 

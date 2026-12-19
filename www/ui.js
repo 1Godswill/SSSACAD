@@ -719,7 +719,7 @@ function renderStudents() {
 }
 
 /* ================= SCORE ENTRY TAB ================= */
-let scoreEntryState = { subject: null, term: "1", arranging: false };
+let scoreEntryState = { subject: null, term: "1", arranging: false, renaming: false };
 
 function renderScoreEntry() {
   const el = document.getElementById("scoreentry");
@@ -746,7 +746,19 @@ function renderScoreEntry() {
         <input type="text" id="newSubjectInput" list="subjectSuggestions" placeholder="Add a subject (pick a suggestion or type your own)" maxlength="30">
         <button class="btn small secondary" id="addSubjectBtn">+ Add</button>
       </div>
-      ${subjects.length > 0 ? `<button class="btn danger small no-print" id="removeSubjectBtn" style="margin-top:8px;">Remove "${esc(scoreEntryState.subject || "")}" from this class</button>` : ""}
+      ${subjects.length > 0 ? `<div class="row no-print" style="margin-top:8px;gap:8px;flex-wrap:wrap;">
+        <button class="btn secondary small" id="renameSubjectBtn">✎ Rename "${esc(scoreEntryState.subject || "")}"</button>
+        <button class="btn danger small" id="removeSubjectBtn">Remove "${esc(scoreEntryState.subject || "")}" from this class</button>
+      </div>` : ""}
+      ${scoreEntryState.renaming && scoreEntryState.subject ? `
+      <div class="no-print" style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--brand-light);">
+        <p style="font-size:11.5px;margin:0 0 8px;">Type the new name for <b>${esc(scoreEntryState.subject)}</b>. All its scores and "Not taking" ticks stay with it, and the new name is used everywhere in the app (report sheets, broadsheets, exports and Analysis).</p>
+        <input type="text" id="renameSubjectInput" value="${esc(scoreEntryState.subject)}" maxlength="30" autocomplete="off">
+        <div class="row" style="margin-top:8px;gap:8px;">
+          <button class="btn small" id="renameSubjectSave">Save new name</button>
+          <button class="btn small secondary" id="renameSubjectCancel">Cancel</button>
+        </div>
+      </div>` : ""}
       ${subjects.length > 1 ? `<button class="btn secondary small no-print" id="arrangeSubjectsBtn" style="margin-top:8px;">${scoreEntryState.arranging ? "✔ Done arranging" : "↕ Arrange subjects"}</button>` : ""}
       ${scoreEntryState.arranging && subjects.length > 1 ? `
       <div class="no-print" style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--brand-light);">
@@ -756,6 +768,7 @@ function renderScoreEntry() {
           <div class="subject-row" data-id="${esc(s)}" style="display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;margin-bottom:6px;border:1px solid var(--border);border-radius:9px;background:var(--card,#fff);transition:background-color .15s;">
             <span style="flex:0 0 auto;min-width:22px;text-align:right;color:var(--muted);font-size:11px;font-weight:600;">${i + 1}.</span>
             <span style="flex:1;min-width:0;font-size:13px;font-weight:600;word-break:break-word;">${esc(s)}</span>
+            <button type="button" class="subj-rename" data-subject="${esc(s)}" title="Rename this subject" style="flex:0 0 auto;border:none;background:transparent;font-size:15px;padding:6px;cursor:pointer;color:var(--muted);">✎</button>
             <span class="drag-handle" title="Drag to reorder" style="padding:8px 10px;">${iconSvg("grip")}</span>
           </div>`).join("")}
         </div>
@@ -778,6 +791,7 @@ function renderScoreEntry() {
   if (subjects.length > 0) {
     subjectSelect.addEventListener("change", (e) => {
       scoreEntryState.subject = e.target.value;
+      scoreEntryState.renaming = false;
       renderScoreEntry();
     });
   }
@@ -800,6 +814,31 @@ function renderScoreEntry() {
     scoreEntryState.arranging = !scoreEntryState.arranging;
     renderScoreEntry();
   });
+  const renameBtn = document.getElementById("renameSubjectBtn");
+  if (renameBtn) renameBtn.addEventListener("click", () => { scoreEntryState.renaming = !scoreEntryState.renaming; renderScoreEntry(); });
+  document.querySelectorAll("#subjectArrangeList .subj-rename").forEach((b) => b.addEventListener("click", () => {
+    scoreEntryState.subject = b.dataset.subject;
+    scoreEntryState.renaming = true;
+    renderScoreEntry();
+    const box = document.getElementById("renameSubjectInput");
+    if (box) { box.scrollIntoView({ block: "center" }); box.focus(); box.select(); }
+  }));
+  const renameCancel = document.getElementById("renameSubjectCancel");
+  if (renameCancel) renameCancel.addEventListener("click", () => { scoreEntryState.renaming = false; renderScoreEntry(); });
+  const renameSave = document.getElementById("renameSubjectSave");
+  if (renameSave) {
+    const doRename = () => {
+      const oldName = scoreEntryState.subject;
+      const res = renameSubjectInClass(classId, oldName, document.getElementById("renameSubjectInput").value);
+      if (!res.ok) { toast(res.reason); return; }
+      scoreEntryState.subject = res.name;
+      scoreEntryState.renaming = false;
+      toast(`"${oldName}" is now "${res.name}"`);
+      renderScoreEntry();
+    };
+    renameSave.addEventListener("click", doRename);
+    document.getElementById("renameSubjectInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doRename(); } });
+  }
   const arrangeList = document.getElementById("subjectArrangeList");
   if (arrangeList) {
     enableDragReorder(arrangeList, classId, {
