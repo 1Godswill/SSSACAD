@@ -1,5 +1,30 @@
 # Changelog
 
+## 3.29.0 — Drag to arrange subjects
+
+- **Score Entry > Arrange subjects (new):** tap the button, then hold and drag the dots beside a subject to move it up or down, so the list matches your report booklet. Tap "Done arranging" when finished.
+- The order is saved as soon as you drop a subject, and it is the order used in the Score Entry subject list, report sheets, broadsheets, the class report and Excel exports.
+- Only the order changes: no subject is added or removed, and no scores, positions or averages are affected. The order syncs to your other devices like any other change.
+
+## 3.28.0 — Marking and rating keys for the early years
+
+- **Creche, Pre-Nursery, Nursery 1 and Nursery 2** now use their own marking and rating key: 70-100 A Excellent, 60-69 B Good, 50-59 C Credit, 45-49 D Poor, 40-44 E V. Poor, 0-39 F Fail.
+- It applies everywhere a grade or remark appears for those classes: the report sheet (including its KEYS TO MARKING & RATING line), Score Entry, the class report, Excel exports, the class teacher's suggested comment and the Analysis grade counts.
+- **Nursery 3 and every class from Primary 1 upward are unchanged** and keep the previous key (A 80-100, B 70-79, C 60-69, D 50-59, E 40-49, F 0-39).
+
+## 3.27.0 — Totals and averages on the report sheet
+
+- **TOTAL and AVERAGE rows** now sit under the subject table: the total of every Test 1, Test 2 and Exam column and of the Total column, then the same columns averaged over the subjects the pupil takes. In the Annual view the columns are 1st, 2nd and 3rd Term.
+- **New summary under the table**, as on the paper report card: GRAND TOTAL (the total expected score: number of subjects taken x 100), ACTUAL SCORE (what the pupil scored), AVERAGE, and POSITION IN CLASS OUT OF the class population.
+- Subjects the pupil does not take are left out of every figure; a pupil with no scores yet shows dashes.
+- The numbers use the same calculations as before, so the existing Average and Position at the top of the sheet are unchanged.
+- Also includes 3.26.3: NO ON ROLL shows the pupil's register number (01, 02, ...).
+
+## 3.26.3 — Number on Roll is now the register number
+
+- On the report sheet, **NO ON ROLL** now shows the pupil's place in the class register (01 for the first name listed, 02 for the second, and so on) instead of the total number of pupils. The class total is still shown under CLASS POPULATION and in POSITION (for example "3 of 25").
+- The number follows the register order you set on the Students tab, so it changes if you drag a pupil to a new place.
+
 ## 3.26.2 — Phone Back button
 
 - The phone's Back button now steps back inside the app instead of closing it: it hides the keypad, closes pop-ups and previews, leaves Admin sections, and returns from an opened section to the home screen.

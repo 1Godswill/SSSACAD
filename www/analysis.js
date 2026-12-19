@@ -223,7 +223,7 @@ function anGroup(rows) {
   g.min = Math.min.apply(null, avgs);
   g.pass = rows.filter((r) => r.avg >= AN_PASS).length / rows.length * 100;
   g.strong = rows.filter((r) => r.avg >= AN_STRONG).length / rows.length * 100;
-  rows.forEach((r) => { g.grades[gradeFor(anR1(r.avg))]++; });
+  rows.forEach((r) => { g.grades[gradeFor(anR1(r.avg), r.classId)]++; });
   g.top = rows.reduce((best, r) => (!best || r.avg > best.avg ? r : best), null);
   return g;
 }
@@ -235,7 +235,7 @@ function anCollect(classId, term) {
   students.forEach((s) => {
     const gt = grandTotalFor(classId, term, s.id, students);
     if (!gt.hasAny) return;
-    rows.push({ student: s, gender: anGender(s), avg: averageFor(classId, term, s.id, students), position: gt.position, total: gt.total });
+    rows.push({ classId: classId, student: s, gender: anGender(s), avg: averageFor(classId, term, s.id, students), position: gt.position, total: gt.total });
   });
   rows.sort((a, b) => b.avg - a.avg);
   const boys = rows.filter((r) => r.gender === "M");
@@ -495,7 +495,7 @@ function anSheets(d, prog) {
       rows: d.subjects.map((s) => [s.name, s.n, anR1(s.avg), Math.round(s.pass), s.m === null ? "–" : anR1(s.m), s.f === null ? "–" : anR1(s.f),
         s.m !== null && s.f !== null ? anSign(s.f - s.m) : "–"]) },
     pupils: { headers: ["Position", "Pupil", "Gender", "Average", "Grade", "Vs Class Avg"],
-      rows: d.rows.map((r) => [r.position, r.student.name, r.gender || "–", anR1(r.avg), gradeFor(anR1(r.avg)), anSign(r.vs)]) },
+      rows: d.rows.map((r) => [r.position, r.student.name, r.gender || "–", anR1(r.avg), gradeFor(anR1(r.avg), r.classId), anSign(r.vs)]) },
     progress: { headers: ["Pupil", "Gender", "Term 1", "Term 2", "Term 3", "Change"],
       rows: prog.pupils.filter((p) => p.v.some((x) => x !== null)).map((p) => [p.student.name, p.gender || "–",
         ...p.v.map((x) => (x === null ? "–" : anR1(x))), p.change === null ? "–" : anSign(p.change)]) },

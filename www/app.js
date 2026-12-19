@@ -792,6 +792,21 @@ function subjectsForClass(classId) {
   return cs[classId] || [];
 }
 
+/* Saves a new subject order for one class (drag-and-drop on the Score Entry tab). Only the ORDER changes:
+   the same subjects, none added or dropped. A subject the new list doesn't mention (e.g. one added on
+   another device a moment ago) is kept, at the end. Returns true if the order actually changed. */
+function reorderSubjectsInClass(classId, orderedNames) {
+  const cs = loadClassSubjects();
+  const current = Array.isArray(cs[classId]) ? cs[classId] : [];
+  const next = [];
+  (orderedNames || []).forEach((n) => { if (current.includes(n) && !next.includes(n)) next.push(n); });
+  current.forEach((n) => { if (!next.includes(n)) next.push(n); });
+  if (JSON.stringify(next) === JSON.stringify(current)) return false;
+  cs[classId] = next;
+  saveClassSubjects(cs);
+  return true;
+}
+
 /* ---------- Subject-removal tombstones ----------
    scores/classSubjects have no per-record tombstone like classes/students
    do, so simply deleting a subject's scores locally isn't safe on a
@@ -892,8 +907,31 @@ function checkScoreEntry(field, raw, otherTestValue, practicalRec) {
 function loadScores() { return DB.get("scores", {}); }
 function saveScores(s) { const prev = loadScores(); DB.set("scores", s); commitSection("scores", prev, s); }
 
-/* ---------- Grade / remark bands (matches spreadsheet + Nursery template exactly) ---------- */
-function gradeFor(total) {
+/* ---------- Grade / remark bands ----------
+   Standard bands (Primary 1 upward, and Nursery 3): A 80-100, B 70-79, C 60-69, D 50-59, E 40-49, F 0-39.
+   Early-years bands: only Creche, Pre-Nursery, Nursery 1 and Nursery 2 use the school's own scale:
+   70-100 A Excellent, 60-69 B Good, 50-59 C Credit, 45-49 D Poor, 40-44 E V. Poor, 0-39 F Fail.
+   Both functions take the class id as a second argument; without one (or for any other class) the
+   standard bands apply, so nothing changes for classes outside the early years. */
+function isEarlyYearsClass(classId) {
+  if (!classId) return false;
+  const EARLY = ["CRECHE", "PRE-NUR", "NUR 1", "NUR 2"];
+  const cls = DB.peek("classes", []).find((c) => c.id === classId);
+  if (!cls) return EARLY.some((l) => classId === "cls-" + l.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  const entry = catalogEntryForName(cls.name);
+  if (entry) return EARLY.indexOf(entry.label) !== -1;
+  // names typed out in full, e.g. "Pre-Nursery", "Nursery Two"
+  return /^(creche|pre[\s-]*nur(sery)?|nur(sery)?\s*-?\s*(1|one|2|two))$/i.test(String(cls.name || "").trim());
+}
+function gradeFor(total, classId) {
+  if (isEarlyYearsClass(classId)) {
+    if (total >= 70) return "A";
+    if (total >= 60) return "B";
+    if (total >= 50) return "C";
+    if (total >= 45) return "D";
+    if (total >= 40) return "E";
+    return "F";
+  }
   if (total >= 80) return "A";
   if (total >= 70) return "B";
   if (total >= 60) return "C";
@@ -901,7 +939,15 @@ function gradeFor(total) {
   if (total >= 40) return "E";
   return "F";
 }
-function remarkFor(total) {
+function remarkFor(total, classId) {
+  if (isEarlyYearsClass(classId)) {
+    if (total >= 70) return "EXCELLENT";
+    if (total >= 60) return "GOOD";
+    if (total >= 50) return "CREDIT";
+    if (total >= 45) return "POOR";
+    if (total >= 40) return "V.POOR";
+    return "FAIL";
+  }
   if (total >= 80) return "EXCELLENT";
   if (total >= 70) return "GOOD";
   if (total >= 60) return "CREDIT";
@@ -1036,8 +1082,8 @@ function subjectRowFor(classId, term, subjectName, studentId, students) {
       test1: c.test1, test2: c.test2, exam: c.exam, total: c.total, hasAny: c.hasAny,
       position: c.hasAny && idx !== undefined ? competitionRank(t.totals, idx) : "–",
       classAverage: t.classAverage,
-      grade: c.hasAny ? gradeFor(c.total) : "–",
-      remark: c.hasAny ? remarkFor(c.total) : (c.notTaking ? "Not taking this subject" : "Absent / not entered"),
+      grade: c.hasAny ? gradeFor(c.total, classId) : "–",
+      remark: c.hasAny ? remarkFor(c.total, classId) : (c.notTaking ? "Not taking this subject" : "Absent / not entered"),
       notTaking: !!c.notTaking,
     };
     if (term === "A") { row.term1Total = c.term1Total; row.term2Total = c.term2Total; row.term3Total = c.term3Total; }
@@ -1115,8 +1161,8 @@ function averageFor(classId, term, studentId, students) {
    (the same bands as the grade letters) instead of by class position — position says how
    a pupil did against the others, so 26th of 60 (top half) used to read "Needs extra support"
    and 6th of 8 read "Good effort" no matter what the marks were. */
-function commentForAverage(avg) {
-  const g = gradeFor(Math.round(avg * 10) / 10);   // the average as printed, one decimal
+function commentForAverage(avg, classId) {
+  const g = gradeFor(Math.round(avg * 10) / 10, classId);   // the average as printed, one decimal
   return {
     A: "Excellent performance! Keep up the good work",
     B: "Very good work, a little more effort",
@@ -1128,7 +1174,7 @@ function commentForAverage(avg) {
 }
 function suggestedCommentFor(classId, term, student, students) {
   if (!grandTotalFor(classId, term, student.id, students).hasAny) return "No scores recorded for this term yet.";
-  return commentForAverage(averageFor(classId, term, student.id, students));
+  return commentForAverage(averageFor(classId, term, student.id, students), classId);
 }
 // What is printed: the teacher's own words if they wrote any, otherwise the suggestion.
 function commentForStudent(classId, term, student, students) {

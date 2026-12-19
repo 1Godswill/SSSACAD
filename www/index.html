@@ -297,7 +297,7 @@
   .drag-handle{flex:0 0 auto;display:inline-flex;align-items:center;padding:4px 3px;margin-right:2px;color:var(--muted);cursor:grab;touch-action:none;}
   .drag-handle:active{cursor:grabbing;}
   .student-row{transition:background-color .15s;border-radius:8px;}
-  .student-row.dragging{opacity:.55;background:var(--brand-light);}
+  .student-row.dragging, .subject-row.dragging{opacity:.55;background:var(--brand-light) !important;}
   .detail{display:none;margin-top:10px;border-top:1px solid var(--border);padding-top:10px;}
   .detail.open{display:block;}
   .section-title{font-size:11px;font-weight:700;color:var(--text);margin:14px 0 4px;letter-spacing:.2px;}
@@ -488,12 +488,19 @@
   .rs-table thead tr.rs-maxrow th{background:#9b6bc0;color:#fff;font-size:9.5px;}
   .rs-table thead tr:last-child th{background:#d9c3e8;color:#3a1d4d;font-size:9.5px;}
   .rs-table td.rs-subj{text-align:left;}
+  .rs-table tfoot tr.rs-foot td{background:#f1e7f7;font-weight:700;border-top:2px solid #000;}
+  .rs-table tfoot tr.rs-foot + tr.rs-foot td{border-top:1px solid #000;}
+  .rs-summary{padding:8px 10px 4px;}
+  .rs-sum-row{display:flex;gap:14px;margin-bottom:6px;}
+  .rs-sum-cell{flex:1;display:flex;align-items:baseline;gap:6px;border-bottom:1px solid #000;font-size:11px;padding-bottom:1px;}
+  .rs-sum-cell span{font-weight:700;white-space:nowrap;}
+  .rs-sum-cell b{flex:1;text-align:center;font-size:12.5px;}
   .rs-remarks{border-top:2px solid #000;}
   .rs-remark-row{display:flex;border-bottom:1px solid #000;font-size:11.5px;}
   .rs-remark-row b{flex:0 0 110px;padding:8px;border-right:1px solid #000;background:#f1e6f7;}
   .rs-remark-line{flex:1;padding:8px;}
   .rs-keys{font-size:10px;padding:8px 10px;border-top:2px solid #000;}
-  @media print{ .reportsheet{border-color:#000;} .rs-table thead th, .rs-remark-row b{-webkit-print-color-adjust:exact;print-color-adjust:exact;} .rs-header{background:#7d4f9e !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;} .reportsheet::before{-webkit-print-color-adjust:exact;print-color-adjust:exact;} }
+  @media print{ .reportsheet{border-color:#000;} .rs-table thead th, .rs-table tfoot td, .rs-remark-row b{-webkit-print-color-adjust:exact;print-color-adjust:exact;} .rs-header{background:#7d4f9e !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;} .reportsheet::before{-webkit-print-color-adjust:exact;print-color-adjust:exact;} }
 
   /* ---- Broadsheet: wide class-summary table, printed A4 landscape ---- */
   .bs-wrap{border:2px solid #000;background:#fff;font-family:Georgia,'Times New Roman',serif;color:#000;position:relative;overflow:hidden;}

@@ -58,17 +58,19 @@ function showEntryError(inp) {
    after rendering a list of `.student-row[data-id]` elements inside
    `container`; each row needs a `.drag-handle` to grab. On drop, persists
    the new order for `classId` and re-renders. */
-function enableDragReorder(container, classId) {
+function enableDragReorder(container, classId, opts) {
+  // opts (optional): { rowSelector, onDrop(orderedIds) } — used by the subject list; pupils use the defaults.
+  const rowSel = (opts && opts.rowSelector) || ".student-row";
   container.querySelectorAll(".drag-handle").forEach((handle) => {
     handle.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      const row = handle.closest(".student-row");
+      const row = handle.closest(rowSel);
       if (!row) return;
       try { handle.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       row.classList.add("dragging");
 
       function onMove(ev) {
-        const rows = Array.from(container.querySelectorAll(".student-row")).filter((r) => r !== row);
+        const rows = Array.from(container.querySelectorAll(rowSel)).filter((r) => r !== row);
         let target = null;
         for (const r of rows) {
           const rect = r.getBoundingClientRect();
@@ -80,13 +82,16 @@ function enableDragReorder(container, classId) {
       function onUp() {
         document.removeEventListener("pointermove", onMove);
         document.removeEventListener("pointerup", onUp);
+        document.removeEventListener("pointercancel", onUp);
         row.classList.remove("dragging");
-        const orderedIds = Array.from(container.querySelectorAll(".student-row")).map((r) => r.dataset.id);
-        reorderStudentsInClass(classId, orderedIds);
+        const orderedIds = Array.from(container.querySelectorAll(rowSel)).map((r) => r.dataset.id);
+        if (opts && opts.onDrop) opts.onDrop(orderedIds);
+        else reorderStudentsInClass(classId, orderedIds);
         renderAll();
       }
       document.addEventListener("pointermove", onMove);
       document.addEventListener("pointerup", onUp);
+      document.addEventListener("pointercancel", onUp);
     });
   });
 }
@@ -714,7 +719,7 @@ function renderStudents() {
 }
 
 /* ================= SCORE ENTRY TAB ================= */
-let scoreEntryState = { subject: null, term: "1" };
+let scoreEntryState = { subject: null, term: "1", arranging: false };
 
 function renderScoreEntry() {
   const el = document.getElementById("scoreentry");
@@ -742,6 +747,19 @@ function renderScoreEntry() {
         <button class="btn small secondary" id="addSubjectBtn">+ Add</button>
       </div>
       ${subjects.length > 0 ? `<button class="btn danger small no-print" id="removeSubjectBtn" style="margin-top:8px;">Remove "${esc(scoreEntryState.subject || "")}" from this class</button>` : ""}
+      ${subjects.length > 1 ? `<button class="btn secondary small no-print" id="arrangeSubjectsBtn" style="margin-top:8px;">${scoreEntryState.arranging ? "✔ Done arranging" : "↕ Arrange subjects"}</button>` : ""}
+      ${scoreEntryState.arranging && subjects.length > 1 ? `
+      <div class="no-print" style="margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--brand-light);">
+        <p style="font-size:11.5px;margin:0 0 8px;">Hold and drag the dots on the right of a subject to move it up or down. Match the order of your report booklet: it is saved at once and is used in the subject list here, on report sheets, broadsheets and exports.</p>
+        <div id="subjectArrangeList">
+          ${subjects.map((s, i) => `
+          <div class="subject-row" data-id="${esc(s)}" style="display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;margin-bottom:6px;border:1px solid var(--border);border-radius:9px;background:var(--card,#fff);transition:background-color .15s;">
+            <span style="flex:0 0 auto;min-width:22px;text-align:right;color:var(--muted);font-size:11px;font-weight:600;">${i + 1}.</span>
+            <span style="flex:1;min-width:0;font-size:13px;font-weight:600;word-break:break-word;">${esc(s)}</span>
+            <span class="drag-handle" title="Drag to reorder" style="padding:8px 10px;">${iconSvg("grip")}</span>
+          </div>`).join("")}
+        </div>
+      </div>` : ""}
       <label style="margin-top:12px;">Term</label>
       <select id="seTerm">
         ${TERMS.map((t) => `<option value="${t}" ${t === scoreEntryState.term ? "selected" : ""}>TERM ${t}</option>`).join("")}
@@ -777,6 +795,18 @@ function renderScoreEntry() {
     toast(`"${finalName}" added`);
     renderScoreEntry();
   });
+  const arrangeBtn = document.getElementById("arrangeSubjectsBtn");
+  if (arrangeBtn) arrangeBtn.addEventListener("click", () => {
+    scoreEntryState.arranging = !scoreEntryState.arranging;
+    renderScoreEntry();
+  });
+  const arrangeList = document.getElementById("subjectArrangeList");
+  if (arrangeList) {
+    enableDragReorder(arrangeList, classId, {
+      rowSelector: ".subject-row",
+      onDrop: (names) => { if (reorderSubjectsInClass(classId, names)) toast("Subject order saved"); },
+    });
+  }
   const removeBtn = document.getElementById("removeSubjectBtn");
   if (removeBtn) {
     removeBtn.addEventListener("click", () => {
@@ -1335,6 +1365,9 @@ function renderReportCard() {
     const s = students.find((x) => x.id === studentId);
     if (!s) return null;
     const cls = loadClasses().find((c) => c.id === classId) || {};
+    // NO ON ROLL = this pupil's place in the class register (01 = first name listed), not the class size.
+    // `students` is already in register order, so the place is simply the pupil's index + 1.
+    const rollNo = String(students.indexOf(s) + 1).padStart(2, "0");
     const gt = grandTotalFor(classId, term, s.id, students);
     const avg = averageFor(classId, term, s.id, students);
     const att = studentAttendanceSummary(classId, s.id, term); // this term only ("A" = whole year)
@@ -1344,6 +1377,9 @@ function renderReportCard() {
     const isAnnual = term === "A";
     // only the subjects this pupil takes, numbered 1, 2, 3 … without gaps
     const taken = subjects.filter((subj) => !isNotTaking(studentRecord(s.id), subj));
+    // Column totals for the TOTAL / AVERAGE rows under the table: Test 1, Test 2, Exam, Total
+    // (in the Annual view: 1st, 2nd and 3rd Term, Total). Subjects with nothing entered add nothing.
+    const colSums = [0, 0, 0, 0];
     const subjectRows = taken.length ? taken.map((subj, i) => {
       const r = subjectRowFor(classId, term, subj, s.id, students);
       if (!r.hasAny) {
@@ -1359,6 +1395,10 @@ function renderReportCard() {
       const c1 = isAnnual ? r.term1Total.toFixed(1) : r.test1.toFixed(1);
       const c2 = isAnnual ? r.term2Total.toFixed(1) : r.test2.toFixed(1);
       const c3 = isAnnual ? r.term3Total.toFixed(1) : r.exam.toFixed(1);
+      colSums[0] += isAnnual ? r.term1Total : r.test1;
+      colSums[1] += isAnnual ? r.term2Total : r.test2;
+      colSums[2] += isAnnual ? r.term3Total : r.exam;
+      colSums[3] += r.total;
       return `<tr>
         <td>${i + 1}</td>
         <td class="rs-subj">${esc(subj)}</td>
@@ -1372,6 +1412,17 @@ function renderReportCard() {
         <td>${r.remark}</td>
       </tr>`;
     }).join("") : `<tr><td colspan="10" class="empty">No subjects added to this class yet.</td></tr>`;
+
+    const nTaken = taken.length;
+    const f1 = (n) => (Math.round(n * 10) / 10).toFixed(1);
+    const totalRow = gt.hasAny
+      ? colSums.map((v) => `<td><b>${f1(v)}</b></td>`).join("")
+      : `<td>–</td><td>–</td><td>–</td><td>–</td>`;
+    const avgRow = gt.hasAny && nTaken
+      ? colSums.map((v) => `<td><b>${f1(v / nTaken)}</b></td>`).join("")
+      : `<td>–</td><td>–</td><td>–</td><td>–</td>`;
+    const expectedTotal = nTaken * 100;   // every subject is marked out of 100
+    const sumCell = (label, value) => `<div class="rs-sum-cell"><span>${label}</span><b>${value}</b></div>`;
 
     return `
       <div class="reportsheet">
@@ -1391,7 +1442,7 @@ function renderReportCard() {
           </div>
           <div class="rs-info-col">
             <div class="rs-info-row"><span>TERM:</span><b>${termLabel(term)}</b></div>
-            <div class="rs-info-row"><span>NO ON ROLL:</span><b>${students.length}</b></div>
+            <div class="rs-info-row"><span>NO ON ROLL:</span><b>${rollNo}</b></div>
             <div class="rs-info-row"><span>PRESENT:</span><b>${att.present}</b></div>
             <div class="rs-info-row"><span>ABSENT:</span><b>${att.absent}</b></div>
             <div class="rs-info-row"><span>NEXT TERM BEGINS:</span><b>${fmtDate(cls.nextTermBegins)}</b></div>
@@ -1409,7 +1460,23 @@ function renderReportCard() {
                    <tr><th>S/N</th><th>SUBJECT</th><th>Test 1</th><th>Test 2</th><th>Exam</th><th>Total</th></tr>`}
             </thead>
             <tbody>${subjectRows}</tbody>
+            ${nTaken ? `<tfoot>
+              <tr class="rs-foot"><td colspan="2">TOTAL</td>${totalRow}<td colspan="4"></td></tr>
+              <tr class="rs-foot"><td colspan="2">AVERAGE</td>${avgRow}<td colspan="4"></td></tr>
+            </tfoot>` : ""}
           </table>
+        </div>
+
+        <div class="rs-summary">
+          <div class="rs-sum-row">
+            ${sumCell("GRAND TOTAL", nTaken ? expectedTotal : "–")}
+            ${sumCell("ACTUAL SCORE", gt.hasAny ? f1(gt.total) : "–")}
+            ${sumCell("AVERAGE", gt.hasAny ? avg.toFixed(1) : "–")}
+          </div>
+          <div class="rs-sum-row">
+            ${sumCell("POSITION IN CLASS", gt.hasAny ? gt.position : "–")}
+            ${sumCell("OUT OF", students.length)}
+          </div>
         </div>
 
         <div class="rs-remarks">
@@ -1419,7 +1486,9 @@ function renderReportCard() {
 
         <div class="rs-keys">
           <b>KEYS TO MARKING &amp; RATING</b><br>
-          0.00 - 39: F- V. Poor / 40-49: E- Poor / 50-59: D- B. Average / 60-69: C-Credit / 70-79: B-Good / 80-100: A-Excellent
+          ${isEarlyYearsClass(classId)
+            ? "0 - 39: F-Fail / 40-44: E-V. Poor / 45-49: D-Poor / 50-59: C-Credit / 60-69: B-Good / 70-100: A-Excellent"
+            : "0.00 - 39: F- V. Poor / 40-49: E- Poor / 50-59: D- B. Average / 60-69: C-Credit / 70-79: B-Good / 80-100: A-Excellent"}
         </div>
       </div>
     `;
